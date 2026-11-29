@@ -445,7 +445,6 @@ def generate_grid(
         gdf = rhealpix_grid_within_bbox(
             resolution,
             bbox,
-            fix_antimeridian=fix_antimeridian,
             cell_metrics=cell_metrics,
             verbose=verbose,
             N_side=rhealpix_n_side,
@@ -939,7 +938,7 @@ def dggsresample(
         Base name or filename for file-based outputs.
     aggregate
         When ``to_dggs`` is a DGGRID type (``dggrid_*``), dissolve split geometries
-        by ``global_id`` after generation (requires antimeridian splitting).
+        by the dggrid4py ``name`` column after generation (requires antimeridian splitting).
     dggrid_options
         Optional dict passed to DGGRID ``grid_cell_polygons_for_extent`` (e.g.
         ``{\"densification\": 2}``). Only used when ``to_dggs`` is a DGGRID type.
@@ -1137,7 +1136,7 @@ def dggsresample_cli():
         "--aggregate",
         action="store_true",
         default=False,
-        help="For DGGRID targets: dissolve split geometries by global_id",
+        help="For DGGRID targets: dissolve split geometries by name",
     )
     parser.add_argument(
         "--dggrid_options",

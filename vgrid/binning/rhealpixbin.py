@@ -22,7 +22,6 @@ from vgrid.utils.constants import (
     OUTPUT_FORMATS,
     STRUCTURED_FORMATS,
     AGG_OPTIONS,
-    FIX_ANTIMERIDIAN_CHOICES,
 )
 
 
@@ -34,7 +33,6 @@ def rhealpix_bin(
     numeric_col=None,
     lat_col="lat",
     lon_col="lon",
-    fix_antimeridian=None,
     verbose=True,
     N_side=3,
     cell_metrics=False,
@@ -59,7 +57,6 @@ def rhealpix_bin(
     grid_gdf = rhealpix_grid_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
-        fix_antimeridian=fix_antimeridian,
         cell_metrics=cell_metrics,
         verbose=verbose,
         N_side=N_side,
@@ -105,7 +102,6 @@ def rhealpixbin(
     category_col=None,
     numeric_col=None,
     output_format="gpd",
-    fix_antimeridian=None,
     verbose=True,
     N_side=3,
     cell_metrics=False,
@@ -127,7 +123,6 @@ def rhealpixbin(
         agg,
         category_col,
         numeric_col,
-        fix_antimeridian=fix_antimeridian,
         verbose=verbose,
         N_side=N_side,
         cell_metrics=cell_metrics,
@@ -198,14 +193,6 @@ def rhealpixbin_cli():
         choices=OUTPUT_FORMATS,
     )
     parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
-    parser.add_argument(
         "-v",
         "--verbose",
         action=argparse.BooleanOptionalAction,
@@ -233,7 +220,6 @@ def rhealpixbin_cli():
             category_col=args.category_col,
             numeric_col=args.numeric_col,
             output_format=args.output_format,
-            fix_antimeridian=args.fix_antimeridian,
             verbose=args.verbose,
             N_side=args.N_side,
             cell_metrics=args.cell_metrics,

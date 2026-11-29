@@ -14,7 +14,6 @@ import shapely
 from pyproj import CRS as PyprojCRS, Geod
 from shapely.geometry import Point, Polygon, mapping, MultiPolygon, box
 from shapely.wkt import loads
-from rhealpixdggs.utils import my_round
 from vgrid.dggs.eaggr.enums.shape_string_format import ShapeStringFormat
 from vgrid.dggs.eaggr.eaggr import Eaggr
 from vgrid.dggs.eaggr.enums.model import Model
@@ -55,16 +54,6 @@ pydggal_setup(app)
 # Initialize Geod with WGS84 ellipsoid
 geod = Geod(ellps="WGS84")
 # geod = Geod(a=6371007.181, f=0)  # sphere
-
-
-def rhealpix_cell_to_polygon(cell):
-    vertices = [
-        tuple(my_round(coord, 14) for coord in vertex)
-        for vertex in cell.vertices(plane=False)
-    ]
-    if vertices[0] != vertices[-1]:
-        vertices.append(vertices[0])
-    return Polygon(vertices)
 
 
 def fix_isea4t_wkt(isea4t_wkt):

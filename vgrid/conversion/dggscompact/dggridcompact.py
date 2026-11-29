@@ -187,9 +187,9 @@ def dggrid_compact(
         # Map candidate children to parents by centroid containment.
         child_cent = child_gdf.copy()
         child_cent["geometry"] = child_cent.geometry.representative_point()
-        child_cent = child_cent.rename(columns={"global_id": "child_id"})
-        parent_ids = parent_gdf[["global_id", "geometry"]].rename(
-            columns={"global_id": "parent_id"}
+        child_cent = child_cent.rename(columns={"name": "child_id"})
+        parent_ids = parent_gdf[["name", "geometry"]].rename(
+            columns={"name": "parent_id"}
         )
         mapping = gpd.sjoin(
             child_cent[["child_id", "geometry"]],
@@ -201,7 +201,7 @@ def dggrid_compact(
             break
 
         parent_to_all = mapping.groupby("parent_id")["child_id"].apply(set)
-        child_universe = set(int(v) for v in child_gdf["global_id"].tolist())
+        child_universe = set(int(v) for v in child_gdf["name"].tolist())
         active_num = set()
         for v in active_ids:
             try:
@@ -317,14 +317,14 @@ def dggrid_expand(
     tgt_cent = tgt_gdf.copy()
     tgt_cent["geometry"] = tgt_cent.geometry.representative_point()
     joined = gpd.sjoin(
-        tgt_cent[["global_id", "geometry"]],
+        tgt_cent[["name", "geometry"]],
         src_gdf[["geometry"]],
         how="inner",
         predicate="within",
     )
     if joined.empty:
         return []
-    expanded = sorted(str(v) for v in joined["global_id"].drop_duplicates().tolist())
+    expanded = sorted(str(v) for v in joined["name"].drop_duplicates().tolist())
     return expanded
 
 

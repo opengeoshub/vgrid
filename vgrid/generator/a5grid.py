@@ -110,9 +110,7 @@ def a5_grid(
 
         if cell_polygon.intersects(bbox_polygon):
             intersecting_cells[current_cell_id] = cell_polygon
-            neighbors = a5.uncompact(
-                a5.grid_disk_vertex(current_cell_id, 1), resolution
-            )
+            neighbors = a5.uncompact(a5.grid_disk_vertex(current_cell_id, 1))
             for neighbor_id in neighbors:
                 if neighbor_id not in covered_cells:
                     queue.append(neighbor_id)
@@ -208,9 +206,7 @@ def a5_grid_ids(
 
         if cell_polygon.intersects(bbox_polygon):
             intersecting_cells[current_cell_id] = cell_polygon
-            neighbors = a5.uncompact(
-                a5.grid_disk_vertex(current_cell_id, 1), resolution
-            )
+            neighbors = a5.uncompact(a5.grid_disk_vertex(current_cell_id, 1))
             for neighbor_id in neighbors:
                 if neighbor_id not in covered_cells:
                     queue.append(neighbor_id)

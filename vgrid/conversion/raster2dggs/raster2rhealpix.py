@@ -25,7 +25,6 @@ from vgrid.utils.io import (
 from vgrid.conversion.dggs2geo.rhealpix2geo import rhealpix2geo
 from vgrid.utils.constants import (
     DGGS_TYPES,
-    FIX_ANTIMERIDIAN_CHOICES,
     MIN_CELL_AREA,
     OUTPUT_FORMATS,
     RASTER_STATS_OPTIONS,
@@ -118,7 +117,6 @@ def get_nearest_rhealpix_resolution(raster_path, N_side=3):
 def _raster2rhealpix_nearest_neighbour(
     raster_path: str,
     resolution: int,
-    fix_antimeridian=None,
     cell_metrics=False,
     verbose=True,
     N_side=3,
@@ -128,7 +126,6 @@ def _raster2rhealpix_nearest_neighbour(
         footprint,
         "rhealpix",
         resolution,
-        fix_antimeridian=fix_antimeridian,
         cell_metrics=cell_metrics,
         verbose=verbose,
         rhealpix_n_side=N_side,
@@ -144,7 +141,6 @@ def _raster2rhealpix_binning(
     raster_path: str,
     resolution: int,
     stats: str,
-    fix_antimeridian=None,
     cell_metrics=False,
     verbose=True,
     N_side=3,
@@ -171,7 +167,7 @@ def _raster2rhealpix_binning(
         disable=not verbose,
     ):
         cell_polygon = rhealpix2geo(
-            rhealpix_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+            rhealpix_id, N_side=N_side
         )
         rhealpix_cell = rhealpix_cell_from_id(rhealpix_id, dggs=rhealpix_dggs)
         num_edges = 4
@@ -199,7 +195,6 @@ def raster2rhealpix(
     raster_path,
     resolution=None,
     output_format="gpd",
-    fix_antimeridian=None,
     method="binning",
     stats="mean",
     cell_metrics=False,
@@ -228,8 +223,6 @@ def raster2rhealpix(
         - "parquet": Returns Parquet file path
         - "shapefile"/"shp": Returns Shapefile file path
         - "gpkg"/"geopackage": Returns GeoPackage file path
-    fix_antimeridian : str, optional
-        Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
     method : str, optional
         ``"binning"`` (default) or ``"nearest_neighbour"`` (see ``RASTER2DGGS_METHODS``).
     stats : str, optional
@@ -273,7 +266,6 @@ def raster2rhealpix(
             raster_path,
             resolution,
             stats,
-            fix_antimeridian=fix_antimeridian,
             cell_metrics=cell_metrics,
             verbose=verbose,
             N_side=N_side,
@@ -282,7 +274,6 @@ def raster2rhealpix(
         gdf = _raster2rhealpix_nearest_neighbour(
             raster_path,
             resolution,
-            fix_antimeridian=fix_antimeridian,
             cell_metrics=cell_metrics,
             verbose=verbose,
             N_side=N_side,
@@ -328,14 +319,6 @@ def raster2rhealpix_cli():
     )
 
     parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
-    parser.add_argument(
         "-s",
         "--stats",
         type=str,
@@ -361,7 +344,6 @@ def raster2rhealpix_cli():
         args.raster,
         args.resolution,
         args.output_format,
-        fix_antimeridian=args.fix_antimeridian,
         method=args.method,
         stats=args.stats,
         cell_metrics=args.cell_metrics,

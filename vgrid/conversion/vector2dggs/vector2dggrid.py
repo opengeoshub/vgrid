@@ -26,6 +26,7 @@ from vgrid.utils.io import (
     validate_dggrid_type,
     validate_dggrid_resolution,
     create_dggrid_instance,
+    ensure_dggrid_name,
     add_verbose_argument,
     add_compact_depth_argument,
 )
@@ -96,6 +97,19 @@ def _shortest_point_distance_sjoin(points_gdf: gpd.GeoDataFrame) -> float:
     return 0.0 if shortest_distance == float("inf") else float(shortest_distance)
 
 
+def _dissolve_dggrid_cells(gdf, output_address_type):
+    """Dissolve split cell parts on the cell id column dggrid4py actually wrote."""
+    if gdf is None or gdf.empty:
+        return gdf
+    address_key = (
+        str(output_address_type).strip().lower() if output_address_type else None
+    )
+    for column in (address_key, "seqnum", "name", "Name"):
+        if column and column in gdf.columns:
+            return gdf.dissolve(by=column, as_index=False)
+    return gdf
+
+
 def _with_dggrid_cell_metrics(
     gdf, dggs_type, resolution, cell_metrics, output_address_type=None
 ):
@@ -110,7 +124,7 @@ def _with_dggrid_cell_metrics(
         if address_key and address_key in gdf.columns:
             id_col = address_key
         else:
-            for name in ("seqnum", "global_id", "name"):
+            for name in ("seqnum", "name"):
                 if name in gdf.columns:
                     id_col = name
                     break
@@ -300,11 +314,13 @@ def polyline2dggrid(
         }
         if options:
             kwargs.update(options)
-        dggrid_gdf = dggrid_instance.grid_cell_polygons_for_extent(
-            dggs_type,
-            resolution,
-            clip_geom=bounding_box,
-            **kwargs,
+        dggrid_gdf = ensure_dggrid_name(
+            dggrid_instance.grid_cell_polygons_for_extent(
+                dggs_type,
+                resolution,
+                clip_geom=bounding_box,
+                **kwargs,
+            )
         )
 
         # Keep only grid cells that match predicate (defaults to intersects)
@@ -356,7 +372,7 @@ def polyline2dggrid(
 
     if split_antimeridian:
         if aggregate:
-            final_grid = final_grid.dissolve(by="global_id", as_index=False)
+            final_grid = _dissolve_dggrid_cells(final_grid, output_address_type)
     return _with_dggrid_cell_metrics(
         final_grid, dggs_type, resolution, cell_metrics, output_address_type
     )
@@ -415,11 +431,13 @@ def polygon2dggrid(
         }
         if options:
             kwargs.update(options)
-        dggrid_gdf = dggrid_instance.grid_cell_polygons_for_extent(
-            dggs_type,
-            resolution,
-            clip_geom=bounding_box,
-            **kwargs,
+        dggrid_gdf = ensure_dggrid_name(
+            dggrid_instance.grid_cell_polygons_for_extent(
+                dggs_type,
+                resolution,
+                clip_geom=bounding_box,
+                **kwargs,
+            )
         )
 
         # Keep only grid cells that satisfy predicate (defaults to intersects)
@@ -477,7 +495,7 @@ def polygon2dggrid(
         final_grid = gpd.GeoDataFrame(columns=["geometry"], crs="EPSG:4326")
     if split_antimeridian:
         if aggregate:
-            final_grid = final_grid.dissolve(by="global_id", as_index=False)
+            final_grid = _dissolve_dggrid_cells(final_grid, output_address_type)
     if compact and not final_grid.empty:
         id_col = (
             output_address_type.lower() if output_address_type != "SEQNUM" else "seqnum"

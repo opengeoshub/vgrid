@@ -254,9 +254,9 @@ def dggridinspect(
     # Add dggs_type column
     dggrid_gdf["dggs_type"] = f"dggrid_{dggs_type.lower()}"
 
-    # Rename global_id to cell_id
-    if "global_id" in dggrid_gdf.columns:
-        dggrid_gdf = dggrid_gdf.rename(columns={"global_id": "cell_id"})
+    # dggrid4py cell id column is ``name``
+    if "name" in dggrid_gdf.columns:
+        dggrid_gdf = dggrid_gdf.rename(columns={"name": "cell_id"})
 
     # Determine whether current CRS is geographic; compute metrics accordingly
     if dggrid_gdf.crs.is_geographic:

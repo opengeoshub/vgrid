@@ -42,7 +42,6 @@ from vgrid.utils.io import (
 from vgrid.utils.constants import (
     STRUCTURED_FORMATS,
     OUTPUT_FORMATS,
-    FIX_ANTIMERIDIAN_CHOICES,
 )
 from vgrid.utils.io import DGGS_TYPES
 
@@ -55,7 +54,6 @@ def point2rhealpix(
     resolution,
     feature_properties=None,
     include_properties=True,
-    fix_antimeridian=None,
     N_side=3,
     cell_metrics=False,
 ):
@@ -79,9 +77,6 @@ def point2rhealpix(
         Enable RHEALPix compact mode (not used for points).
     include_properties : bool, optional
         Whether to include properties in output.
-    fix_antimeridian : str, optional
-        Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        Defaults to None when omitted.
 
     Returns
     -------
@@ -119,7 +114,7 @@ def point2rhealpix(
 
         seed_cell_id = str(seed_cell)
         seed_cell_polygon = rhealpix2geo(
-            seed_cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+            seed_cell_id, N_side=N_side
         )
         if seed_cell_polygon:
             num_edges = 4
@@ -144,7 +139,6 @@ def _rhealpix_rows_from_cell_ids(
     resolution,
     feature_properties,
     include_properties,
-    fix_antimeridian,
     N_side=3,
     dggs=None,
     cell_metrics=False,
@@ -155,7 +149,7 @@ def _rhealpix_rows_from_cell_ids(
     rows = []
     for cell_id in cell_ids:
         cell_polygon = rhealpix2geo(
-            cell_id, fix_antimeridian=fix_antimeridian, N_side=dggs.N_side
+            cell_id, N_side=dggs.N_side
         )
         if cell_polygon is None or cell_polygon.is_empty:
             continue
@@ -182,7 +176,6 @@ def polyline2rhealpix(
     resolution,
     feature_properties=None,
     include_properties=True,
-    fix_antimeridian=None,
     N_side=3,
     cell_metrics=False,
 ):
@@ -208,8 +201,6 @@ def polyline2rhealpix(
         Handled by geodataframe2rhealpix.
     include_properties : bool, optional
         Whether to include properties in output.
-    fix_antimeridian : str, optional
-        Antimeridian fixing method.
 
     Returns
     -------
@@ -251,7 +242,6 @@ def polyline2rhealpix(
         resolution,
         feature_properties,
         include_properties,
-        fix_antimeridian,
         N_side=N_side,
         dggs=rhealpix_dggs,
         cell_metrics=cell_metrics,
@@ -266,7 +256,6 @@ def polygon2rhealpix(
     compact=False,
     depth=-1,
     include_properties=True,
-    fix_antimeridian=None,
     verbose=True,
     N_side=3,
     cell_metrics=False,
@@ -282,8 +271,6 @@ def polygon2rhealpix(
         compact (bool, optional): Enable rHEALPix compact mode to reduce cell count
         topology (bool, optional): Enable topology preserving mode (handled by geodataframe2rhealpix)
         include_properties (bool, optional): Whether to include properties in output
-        fix_antimeridian (str, optional): Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        Defaults to None when omitted.
 
     Returns:
         list: List of dictionaries representing rHEALPix cells based on predicate
@@ -309,7 +296,7 @@ def polygon2rhealpix(
         seed_cell = rhealpix_dggs.cell_from_point(resolution, seed_point, plane=False)
         seed_cell_id = str(seed_cell)
         seed_cell_polygon = rhealpix2geo(
-            seed_cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+            seed_cell_id, N_side=N_side
         )
         if seed_cell_polygon.contains(polygon):
             num_edges = 4
@@ -340,7 +327,7 @@ def polygon2rhealpix(
                 covered_cells.add(current_cell_id)
 
                 cell_polygon = rhealpix2geo(
-                    current_cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+                    current_cell_id, N_side=N_side
                 )
 
                 if not cell_polygon.intersects(polygon):
@@ -354,7 +341,7 @@ def polygon2rhealpix(
 
             for cell_id in covered_cells:
                 cell_polygon = rhealpix2geo(
-                    cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+                    cell_id, N_side=N_side
                 )
                 rhealpix_cell = rhealpix_cell_from_id(cell_id, dggs=rhealpix_dggs)
                 cell_resolution = rhealpix_cell.resolution
@@ -389,7 +376,7 @@ def polygon2rhealpix(
                 rhealpix_rows = []
                 for cell_id in cells_to_process:
                     cell_polygon = rhealpix2geo(
-                        cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+                        cell_id, N_side=N_side
                     )
                     rhealpix_cell = rhealpix_cell_from_id(cell_id, dggs=rhealpix_dggs)
                     cell_resolution = rhealpix_cell.resolution
@@ -420,7 +407,6 @@ def geodataframe2rhealpix(
     depth=-1,
     topology=False,
     include_properties=True,
-    fix_antimeridian=None,
     verbose=True,
     N_side=3,
     cell_metrics=False,
@@ -435,8 +421,6 @@ def geodataframe2rhealpix(
         compact (bool, optional): Enable rHEALPix compact mode for polygons
         topology (bool, optional): Enable topology preserving mode to ensure disjoint features have disjoint rHEALPix cells
         include_properties (bool, optional): Whether to include properties in output
-        fix_antimeridian (str, optional): Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        Defaults to None when omitted.
         N_side (int, optional): Children per cell edge (2 or 3). Defaults to 3.
 
     Returns:
@@ -510,7 +494,6 @@ def geodataframe2rhealpix(
                     resolution=resolution,
                     feature_properties=props,
                     include_properties=include_properties,
-                    fix_antimeridian=fix_antimeridian,
                     N_side=N_side,
                     cell_metrics=cell_metrics,
                 )
@@ -523,7 +506,6 @@ def geodataframe2rhealpix(
                     resolution=resolution,
                     feature_properties=props,
                     include_properties=include_properties,
-                    fix_antimeridian=fix_antimeridian,
                     N_side=N_side,
                     cell_metrics=cell_metrics,
                 )
@@ -538,7 +520,6 @@ def geodataframe2rhealpix(
                     compact=compact,
                     depth=depth,
                     include_properties=include_properties,
-                    fix_antimeridian=fix_antimeridian,
                     verbose=verbose,
                     N_side=N_side,
                     cell_metrics=cell_metrics,
@@ -556,7 +537,6 @@ def vector2rhealpix(
     topology=False,
     output_format="gpd",
     include_properties=True,
-    fix_antimeridian=None,
     verbose=True,
     depth=-1,
     N_side=3,
@@ -574,8 +554,6 @@ def vector2rhealpix(
         topology (bool, optional): Enable topology preserving mode to ensure disjoint features have disjoint rHEALPix cells
         output_format (str, optional): Output format ('gpd', 'geojson', 'csv', 'shapefile', 'gpkg', 'parquet', 'geoparquet')
         include_properties (bool, optional): Whether to include properties in output
-        fix_antimeridian (str, optional): Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        Defaults to None when omitted.
         N_side (int, optional): Children per cell edge (2 or 3). Defaults to 3.
         **kwargs: Additional arguments passed to process_input_data_vector
 
@@ -605,7 +583,6 @@ def vector2rhealpix(
         depth,
         topology,
         include_properties,
-        fix_antimeridian=fix_antimeridian,
         verbose=verbose,
         N_side=N_side,
         cell_metrics=cell_metrics,
@@ -673,13 +650,6 @@ def vector2rhealpix_cli():
         choices=OUTPUT_FORMATS,
         default="gpd",
     )
-    parser.add_argument(
-        "-fix",
-        "--fix-antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
     add_compact_depth_argument(parser)
     add_rhealpix_n_side_argument(parser)
     add_verbose_argument(parser)
@@ -702,7 +672,6 @@ def vector2rhealpix_cli():
             topology=args.topology,
             output_format=args.output_format,
             include_properties=args.include_properties,
-            fix_antimeridian=args.fix_antimeridian,
             verbose=args.verbose,
             N_side=args.N_side,
             cell_metrics=args.cell_metrics,

@@ -20,6 +20,7 @@ from vgrid.utils.io import (
     validate_dggrid_type,
     validate_dggrid_resolution,
     create_dggrid_instance,
+    ensure_dggrid_name,
 )
 
 
@@ -107,11 +108,11 @@ def dggrid2geo(
         resolution,
         **kwargs,
     )
+    dggrid_cells = ensure_dggrid_name(dggrid_cells)
 
-    # Convert global_id back to input_address_type if needed
+    # Convert the SEQNUM in ``name`` back to input_address_type if needed
     if input_address_type and input_address_type != "SEQNUM":
-        # Get the SEQNUM values from global_id column
-        seqnum_values = dggrid_cells["global_id"].tolist()
+        seqnum_values = dggrid_cells["name"].tolist()
 
         # Transform back to input_address_type
         reverse_transform = dggrid_instance.address_transform(
@@ -123,12 +124,11 @@ def dggrid2geo(
             output_address_type=input_address_type,
         )
 
-        # Replace global_id values with the original input_address_type values
-        dggrid_cells["global_id"] = reverse_transform[input_address_type].values
+        dggrid_cells["name"] = reverse_transform[input_address_type].values
 
-    # Rename global_id column to dggrid_{dggs_type.lower()}
+    # Rename the dggrid4py cell id column to dggrid_{dggs_type.lower()}
     dggrid_cells = dggrid_cells.rename(
-        columns={"global_id": f"dggrid_{dggs_type.lower()}"}
+        columns={"name": f"dggrid_{dggs_type.lower()}"}
     )
     # Add resolution property
     dggrid_cells["resolution"] = resolution

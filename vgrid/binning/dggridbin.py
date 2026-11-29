@@ -21,6 +21,7 @@ from vgrid.utils.io import (
     validate_dggrid_type,
     validate_dggrid_resolution,
     create_dggrid_instance,
+    ensure_dggrid_name,
     aggregate_joined,
     validate_agg,
 )
@@ -57,7 +58,7 @@ def dggrid_bin(
         When True, apply antimeridian fixing to the resulting polygons.
     aggregate : bool, optional
         When True (with split_antimeridian), dissolve split cell parts by
-        global_id. Passed to dggridgen / generate_grid.
+        the dggrid4py ``name`` column. Passed to dggridgen / generate_grid.
     """
     dggs_type = validate_dggrid_type(dggs_type)
     resolution = validate_dggrid_resolution(dggs_type, int(resolution))
@@ -79,7 +80,6 @@ def dggrid_bin(
 
     minx, miny, maxx, maxy = points_gdf.total_bounds
     bbox = (minx, miny, maxx, maxy)
-    id_col = "global_id"
     grid_gdf = dggridgen(
         dggrid_instance=dggrid_instance,
         dggs_type=dggs_type,
@@ -91,6 +91,13 @@ def dggrid_bin(
         cell_metrics=cell_metrics,
         verbose=verbose,
     )
+    grid_gdf = ensure_dggrid_name(grid_gdf)
+    id_col = "name"
+    if id_col not in grid_gdf.columns:
+        raise KeyError(
+            "DGGRID grid is missing a cell id column. "
+            f"Columns: {list(grid_gdf.columns)}"
+        )
     if grid_gdf.crs is None:
         grid_gdf = grid_gdf.set_crs(points_gdf.crs)
     elif points_gdf.crs is not None and grid_gdf.crs != points_gdf.crs:
@@ -239,7 +246,7 @@ def dggridbin_cli():
         "-aggregate",
         "--aggregate",
         action="store_true",
-        help="Aggregate the resulting polygons (dissolve by global_id when split_antimeridian is set)",
+        help="Aggregate the resulting polygons (dissolve by name when split_antimeridian is set)",
     )
 
     parser.add_argument(

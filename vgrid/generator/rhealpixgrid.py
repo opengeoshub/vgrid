@@ -17,7 +17,6 @@ from vgrid.utils.constants import (
     MAX_CELLS,
     OUTPUT_FORMATS,
     STRUCTURED_FORMATS,
-    FIX_ANTIMERIDIAN_CHOICES,
 )
 from vgrid.utils.geometry import dggs_cell_row
 from vgrid.utils.io import (
@@ -37,13 +36,11 @@ import geopandas as gpd
 
 
 def _rhealpix_row_from_cell_id(
-    cell_id, fix_antimeridian=None, N_side=3, dggs=None, cell_metrics=False
+    cell_id, N_side=3, dggs=None, cell_metrics=False
 ):
     if dggs is None:
         dggs = get_rhealpix_dggs(N_side=N_side)
-    cell_polygon = rhealpix2geo(
-        cell_id, fix_antimeridian=fix_antimeridian, N_side=dggs.N_side
-    )
+    cell_polygon = rhealpix2geo(cell_id, N_side=dggs.N_side)
     rhealpix_cell = rhealpix_cell_from_id(cell_id, dggs=dggs)
     cell_resolution = rhealpix_cell.resolution
     num_edges = 4
@@ -61,7 +58,6 @@ def _rhealpix_row_from_cell_id(
 
 def rhealpix_grid(
     resolution,
-    fix_antimeridian=None,
     compact=False,
     cell_metrics=False,
     verbose=True,
@@ -83,7 +79,6 @@ def rhealpix_grid(
         rhealpix_rows.append(
             _rhealpix_row_from_cell_id(
                 cell_id,
-                fix_antimeridian,
                 N_side=N_side,
                 dggs=rhealpix_dggs,
                 cell_metrics=cell_metrics,
@@ -95,7 +90,6 @@ def rhealpix_grid(
 def rhealpix_grid_within_bbox(
     resolution,
     bbox,
-    fix_antimeridian=None,
     compact=False,
     cell_metrics=False,
     verbose=True,
@@ -111,9 +105,7 @@ def rhealpix_grid_within_bbox(
     rhealpix_rows = []
     seed_cell = rhealpix_dggs.cell_from_point(resolution, seed_point, plane=False)
     seed_cell_id = str(seed_cell)
-    seed_cell_polygon = rhealpix2geo(
-        seed_cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
-    )
+    seed_cell_polygon = rhealpix2geo(seed_cell_id, N_side=N_side)
     if seed_cell_polygon.contains(bbox_polygon):
         num_edges = 4
         if seed_cell.ellipsoidal_shape == "dart":
@@ -142,9 +134,7 @@ def rhealpix_grid_within_bbox(
         covered_cells.add(current_cell_id)
 
         # Convert polygon once
-        cell_polygon = rhealpix2geo(
-            current_cell_id, fix_antimeridian=fix_antimeridian, N_side=N_side
-        )
+        cell_polygon = rhealpix2geo(current_cell_id, N_side=N_side)
 
         # Only process if intersects
         if cell_polygon.intersects(bbox_polygon):
@@ -171,7 +161,6 @@ def rhealpix_grid_within_bbox(
         rhealpix_rows.append(
             _rhealpix_row_from_cell_id(
                 cell_id,
-                fix_antimeridian,
                 N_side=N_side,
                 dggs=rhealpix_dggs,
                 cell_metrics=cell_metrics,
@@ -211,7 +200,6 @@ def rhealpixgrid(
     resolution,
     bbox=None,
     output_format="gpd",
-    fix_antimeridian=None,
     compact=False,
     cell_metrics=False,
     verbose=True,
@@ -224,8 +212,6 @@ def rhealpixgrid(
         resolution (int): rHEALPix resolution [0..15]
         bbox (list, optional): Bounding box [min_lon, min_lat, max_lon, max_lat]. Defaults to None (whole world).
         output_format (str, optional): Output output_format ('geojson', 'csv', 'geo', 'gpd', 'shapefile', 'gpkg', 'parquet', or None for list of rHEALPix IDs). Defaults to None.
-        fix_antimeridian (Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none, optional): When True, apply antimeridian fixing to the resulting polygons.
-            Defaults to False when None or omitted.
         compact (bool, optional): Enable rHEALPix compact mode to reduce cell count.
         N_side (int, optional): Children per cell edge (2 or 3). Defaults to 3.
 
@@ -242,7 +228,6 @@ def rhealpixgrid(
             )
         gdf = rhealpix_grid(
             resolution,
-            fix_antimeridian=fix_antimeridian,
             compact=compact,
             cell_metrics=cell_metrics,
             verbose=verbose,
@@ -252,7 +237,6 @@ def rhealpixgrid(
         gdf = rhealpix_grid_within_bbox(
             resolution,
             bbox,
-            fix_antimeridian=fix_antimeridian,
             compact=compact,
             cell_metrics=cell_metrics,
             verbose=verbose,
@@ -288,14 +272,6 @@ def rhealpixgrid_cli():
         action="store_true",
         help="Enable rHEALPix compact mode to reduce cell count",
     )
-    parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
     add_rhealpix_n_side_argument(parser)
     add_verbose_argument(parser)
     parser.add_argument(
@@ -310,13 +286,11 @@ def rhealpixgrid_cli():
     resolution = args.resolution
     bbox = args.bbox if args.bbox else [-180, -90, 180, 90]
     output_format = args.output_format
-    fix_antimeridian = args.fix_antimeridian
     try:
         result = rhealpixgrid(
             resolution,
             bbox,
             output_format,
-            fix_antimeridian=fix_antimeridian,
             compact=args.compact,
             cell_metrics=args.cell_metrics,
             verbose=args.verbose,

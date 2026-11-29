@@ -34,7 +34,6 @@ from vgrid.utils.constants import (
     AGG_OPTIONS,
     OUTPUT_FORMATS,
     STRUCTURED_FORMATS,
-    FIX_ANTIMERIDIAN_CHOICES,
 )
 from vgrid.conversion.dggs2geo.rhealpix2geo import rhealpix2geo
 
@@ -158,7 +157,6 @@ def rhealpixcompact(
     agg="count",
     numeric_col=None,
     output_format="gpd",
-    fix_antimeridian=None,
     verbose=True,
     N_side=3,
     cell_metrics=False,
@@ -206,9 +204,6 @@ def rhealpixcompact(
         - "parquet": Returns Parquet file path
         - "shapefile"/"shp": Returns Shapefile file path
         - "gpkg"/"geopackage": Returns GeoPackage file path
-    fix_antimeridian : Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        When True, apply antimeridian fixing to the resulting polygons.
-        Defaults to False when None or omitted.
     verbose : bool, default True
         Show tqdm progress bars. Use ``False`` to hide them.
 
@@ -266,7 +261,6 @@ def rhealpixcompact(
         try:
             cell_polygon = rhealpix2geo(
                 rhealpix_token_compact,
-                fix_antimeridian=fix_antimeridian,
                 N_side=N_side,
             )
             rhealpix_cell = rhealpix_cell_from_id(rhealpix_token_compact, dggs=dggs)
@@ -316,14 +310,6 @@ def rhealpixcompact_cli():
         help="Output format",
     )
     parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
-    parser.add_argument(
         "-d",
         "--depth",
         type=int,
@@ -365,12 +351,10 @@ def rhealpixcompact_cli():
     input_data = args.input
     cellid = args.cellid
     output_format = args.output_format
-    fix_antimeridian = args.fix_antimeridian
     result = rhealpixcompact(
         input_data,
         rhealpix_id=cellid,
         output_format=output_format,
-        fix_antimeridian=fix_antimeridian,
         depth=args.depth,
         agg=args.agg,
         numeric_col=args.numeric_col,
@@ -387,7 +371,6 @@ def rhealpixexpand(
     resolution=None,
     rhealpix_id="rhealpix",
     output_format="gpd",
-    fix_antimeridian=None,
     verbose=True,
     depth=None,
     N_side=3,
@@ -445,7 +428,6 @@ def rhealpixexpand(
         try:
             cell_polygon = rhealpix2geo(
                 rhealpix_token_expand,
-                fix_antimeridian=fix_antimeridian,
                 N_side=N_side,
             )
             rhealpix_cell = rhealpix_cell_from_id(rhealpix_token_expand, dggs=dggs)
@@ -509,14 +491,6 @@ def rhealpixexpand_cli():
         choices=OUTPUT_FORMATS,
         help="Output format",
     )
-    parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
     add_verbose_argument(parser)
     add_rhealpix_n_side_argument(parser)
     parser.add_argument(
@@ -532,7 +506,6 @@ def rhealpixexpand_cli():
         resolution=args.resolution,
         rhealpix_id=args.cellid,
         output_format=args.output_format,
-        fix_antimeridian=args.fix_antimeridian,
         depth=args.depth,
         verbose=args.verbose,
         N_side=args.N_side,

@@ -124,9 +124,8 @@ def _raster2dggrid_nearest_neighbour(
                 name
                 for name in (
                     f"dggrid_{dggs_type.lower()}",
-                    "global_id",
-                    "seqnum",
                     "name",
+                    "seqnum",
                 )
                 if name in _grid.columns
             ),

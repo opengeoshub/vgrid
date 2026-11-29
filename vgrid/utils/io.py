@@ -17,7 +17,7 @@ from vgrid.utils.constants import (
     RASTER_STATS_OPTIONS,
     RASTER2DGGS_METHODS,
 )
-from dggrid4py import DGGRIDv8, tool
+from dggrid4py import DGGRIDv9, tool
 from vgrid.dggs.digipin import BOUNDS
 
 # Suppress pyogrio RuntimeWarnings
@@ -1078,22 +1078,36 @@ def dggal_convert_to_output_format(gdf, output_format=None, output_name=None):
         raise ValueError(f"Unsupported output_format: {output_format}")
 
 
+def ensure_dggrid_name(gdf):
+    """Keep dggrid4py's cell id column as ``name``.
+
+    Current dggrid4py stores the cell id in ``name``. Older geo drivers used
+    ``Name`` or ``global_id``.
+    """
+    if gdf is None or not hasattr(gdf, "columns") or "name" in gdf.columns:
+        return gdf
+    for column in ("Name", "global_id"):
+        if column in gdf.columns:
+            return gdf.rename(columns={column: "name"})
+    return gdf
+
+
 def create_dggrid_instance(executable=None, **kwargs):
     """
-    Create a DGGRIDv8 instance with proper configuration.
+    Create a DGGRIDv9 instance with proper configuration.
 
     Args:
         executable: Path to DGGRID executable (optional)
         **kwargs: Additional parameters to override defaults
 
     Returns:
-        DGGRIDv8 instance with proper configuration
+        DGGRIDv9 instance with proper configuration
     """
 
     if executable is None:
         executable = tool.get_portable_executable(".")
 
-    dggrid_instance = DGGRIDv8(
+    dggrid_instance = DGGRIDv9(
         executable=executable,
         working_dir=".",
         capture_logs=True,

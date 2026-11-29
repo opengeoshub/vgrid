@@ -20,6 +20,7 @@ import geopandas as gpd
 from vgrid.utils.geometry import dggrid_num_edges, dggs_cell_row
 from vgrid.utils.io import (
     create_dggrid_instance,
+    ensure_dggrid_name,
     prepare_compact_bags,
     validate_dggrid_resolution,
     validate_dggrid_type,
@@ -43,7 +44,8 @@ def dggrid_parent_map(dggrid_instance, dggs_type, cell_ids, input_resolution, re
     centroids = dggrid_instance.grid_cell_centroids_from_cellids(
         cell_ids, dggs_type, input_resolution
     )
-    centroids = centroids[["global_id", "geometry"]].reset_index(drop=True)
+    centroids = ensure_dggrid_name(centroids)
+    centroids = centroids[["name", "geometry"]].reset_index(drop=True)
     points = gpd.GeoDataFrame(
         {"geometry": centroids.geometry.values}, crs="EPSG:4326"
     )
@@ -56,7 +58,7 @@ def dggrid_parent_map(dggrid_instance, dggs_type, cell_ids, input_resolution, re
     parent_col = "name" if "name" in parents.columns else "seqnums"
     return {
         str(child): str(parent)
-        for child, parent in zip(centroids["global_id"], parents[parent_col])
+        for child, parent in zip(centroids["name"], parents[parent_col])
     }
 
 

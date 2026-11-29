@@ -125,7 +125,12 @@ def a5_expand(a5_hexes, resolution=None, depth=None, verbose=True):
     if resolution is not None:
         resolution = validate_dggs_expand_resolution("a5", resolution)
         a5_u64s = [a5.hex_to_u64(a5_hex) for a5_hex in a5_hexes]
-        a5_u64s_expand = a5.core.compact.uncompact(a5_u64s, resolution)
+        a5_u64s_expand = []
+        for cell_id in a5_u64s:
+            if a5.get_resolution(cell_id) >= resolution:
+                a5_u64s_expand.append(cell_id)
+            else:
+                a5_u64s_expand.extend(a5.cell_to_children(cell_id, resolution))
         return [a5.u64_to_hex(u64) for u64 in a5_u64s_expand]
 
     if depth is None:

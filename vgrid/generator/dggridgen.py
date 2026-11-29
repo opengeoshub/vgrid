@@ -21,6 +21,7 @@ from vgrid.utils.io import (
     add_verbose_argument,
     convert_to_output_format,
     create_dggrid_instance,
+    ensure_dggrid_name,
     is_full_world_bbox,
     validate_bbox,
     validate_dggrid_type,
@@ -91,11 +92,12 @@ def generate_grid(
             **kwargs,
         )
     dggrid_gdf = _ensure_active_geometry(dggrid_gdf)
+    dggrid_gdf = ensure_dggrid_name(dggrid_gdf)
 
     # Apply antimeridian fixing if requested
     if split_antimeridian:
         if aggregate:
-            dggrid_gdf = dggrid_gdf.dissolve(by="global_id", as_index=False)
+            dggrid_gdf = dggrid_gdf.dissolve(by="name", as_index=False)
             dggrid_gdf = _ensure_active_geometry(dggrid_gdf)
 
     if compact and not dggrid_gdf.empty:
@@ -104,7 +106,7 @@ def generate_grid(
             _cells_to_gdf,
         )
 
-        cell_ids = dggrid_gdf["global_id"].tolist()
+        cell_ids = dggrid_gdf["name"].tolist()
         compact_ids = dggrid_compact(
             dggrid_instance, dggs_type, cell_ids, resolution, verbose=verbose
         )
@@ -120,7 +122,7 @@ def generate_grid(
         )
         id_col = f"dggrid_{dggs_type.lower()}"
         if id_col in dggrid_gdf.columns:
-            dggrid_gdf = dggrid_gdf.rename(columns={id_col: "global_id"})
+            dggrid_gdf = dggrid_gdf.rename(columns={id_col: "name"})
 
     if (
         cell_metrics
@@ -132,9 +134,8 @@ def generate_grid(
                 name
                 for name in (
                     f"dggrid_{str(dggs_type).lower()}",
-                    "global_id",
-                    "seqnum",
                     "name",
+                    "seqnum",
                 )
                 if name in dggrid_gdf.columns
             ),

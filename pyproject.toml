@@ -15,14 +15,14 @@ authors = [
 ]
 urls = {Homepage = "https://github.com/opengeoshub/vgrid"}
 dependencies = [
-    "tqdm>=4.70.0",
-    "h3>=4.5.0",
-    "pya5>=0.10.0",
-    "dggal~=0.0.6",
-    "dggrid4py>=0.5.3",
+    "tqdm>=4.70.1",
+    "h3>=4.5.1",
+    "pya5>=1.0.0",
+    "dggal~=0.0.7",
+    "dggrid4py>=0.7.2",
     "rhealpixdggs>=1.0.0",
     "ease-dggs>=0.1.0",
-    "gars-field>=0.3.3",
+    "gars-field>=0.3.4",
     "geopandas",
     "fiona",
     "scipy",
@@ -32,8 +32,8 @@ dependencies = [
     "gdown",
     "pyarrow",
     "matplotlib",
-    "shapely>=2.0.7" ,# To avoid conflicts between dggrid4py and rhealpixdggs
-    "seaborn>=0.13.2",
+    "shapely",
+    "seaborn",
 ]
 
 [project.scripts]

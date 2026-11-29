@@ -17,7 +17,6 @@ from vgrid.utils.io import (
     rhealpix_cell_from_id,
     validate_rhealpix_resolution,
 )
-from vgrid.utils.constants import FIX_ANTIMERIDIAN_CHOICES
 from vgrid.conversion.dggs2geo.rhealpix2geo import rhealpix2geo
 from vgrid.conversion.dggsagg.common import (
     agg_arg_parser,
@@ -63,7 +62,6 @@ def rhealpixagg(
     agg="count",
     numeric_col=None,
     output_format="gpd",
-    fix_antimeridian=None,
     cell_metrics=False,
     verbose=True,
     N_side=3,
@@ -82,7 +80,7 @@ def rhealpixagg(
 
     def row_fn(parent_id):
         cell_polygon = rhealpix2geo(
-            parent_id, fix_antimeridian=fix_antimeridian, N_side=N_side
+            parent_id, N_side=N_side
         )
         cell = rhealpix_cell_from_id(parent_id, dggs=dggs)
         num_edges = 3 if cell.ellipsoidal_shape == "dart" else 4
@@ -108,14 +106,6 @@ def rhealpixagg(
 def rhealpixagg_cli():
     """Command-line interface for rhealpixagg."""
     parser = agg_arg_parser("rHEALPix", "rhealpixcompact")
-    parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none.",
-    )
     add_rhealpix_n_side_argument(parser)
     args = parser.parse_args()
     result = rhealpixagg(
@@ -125,7 +115,6 @@ def rhealpixagg_cli():
         agg=args.agg,
         numeric_col=args.numeric_col,
         output_format=args.output_format,
-        fix_antimeridian=args.fix_antimeridian,
         cell_metrics=args.cell_metrics,
         verbose=args.verbose,
         N_side=args.N_side,

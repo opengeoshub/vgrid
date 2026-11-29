@@ -10,7 +10,6 @@ import geopandas as gpd
 from vgrid.utils.constants import (
     AUTHALIC_AREA,
     DGGS_TYPES,
-    FIX_ANTIMERIDIAN_CHOICES,
     VMIN_QUAD,
     VMAX_QUAD,
     VCENTER_QUAD,
@@ -148,9 +147,7 @@ def rhealpixstats_cli():
     print(df)
 
 
-def rhealpixinspect(
-    resolution: int = 0, fix_antimeridian: str = None, verbose=True, N_side: int = 3
-):
+def rhealpixinspect(resolution: int = 0, verbose=True, N_side: int = 3):
     """
     Generate comprehensive inspection data for rHEALPix DGGS cells at a given resolution.
 
@@ -159,8 +156,6 @@ def rhealpixinspect(
 
     Args:
         resolution: rHEALPix resolution level (0-15)
-        fix_antimeridian: Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        Defaults to False to avoid splitting the Antimeridian by default.
         verbose: Show progress bars. Defaults to True.
         N_side: Children per cell edge (2 or 3). Defaults to 3.
     Returns:
@@ -179,7 +174,6 @@ def rhealpixinspect(
     rhealpix_gdf = rhealpixgrid(
         resolution,
         output_format="gpd",
-        fix_antimeridian=fix_antimeridian,
         cell_metrics=True,
         verbose=verbose,
         N_side=N_side,
@@ -539,30 +533,18 @@ def rhealpixinspect_cli():
 
     CLI options:
       -r, --resolution: rHEALPix resolution level (0-15)
-      -fix, --fix_antimeridian: Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none (default: none)
       -n, --N_side: Children per cell edge (2 or 3; default 3)
     """
     from vgrid.utils.io import add_rhealpix_n_side_argument
 
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("-r", "--resolution", dest="resolution", type=int, default=0)
-    parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none (default: none)",
-    )
     add_rhealpix_n_side_argument(parser)
     add_verbose_argument(parser)
     args = parser.parse_args()  # type: ignore
-    resolution = args.resolution
-    fix_antimeridian = args.fix_antimeridian
     print(
         rhealpixinspect(
-            resolution,
-            fix_antimeridian=fix_antimeridian,
+            args.resolution,
             verbose=args.verbose,
             N_side=args.N_side,
         )

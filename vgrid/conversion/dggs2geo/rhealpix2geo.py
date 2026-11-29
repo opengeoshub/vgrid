@@ -12,21 +12,24 @@ Key Functions:
 
 import json
 import argparse
-from vgrid.utils.geometry import dggs_geojson_feature, rhealpix_cell_to_polygon
-from vgrid.utils.geometry import shift_balanced, shift_west, shift_east
-from vgrid.utils.antimeridian import fix_polygon
+from rhealpixdggs.export import geometries
+from vgrid.utils.geometry import dggs_geojson_feature
 from vgrid.utils.io import (
     add_rhealpix_n_side_argument,
     get_rhealpix_dggs,
     rhealpix_cell_from_id,
 )
-from pyproj import Geod
-from vgrid.utils.constants import FIX_ANTIMERIDIAN_CHOICES
-
-geod = Geod(ellps="WGS84")
 
 
-def rhealpix2geo(rhealpix_ids, fix_antimeridian=None, N_side=3):
+def _rhealpix_geometry(rhealpix_id, rhealpix_dggs):
+    """Cell outline from rhealpixdggs, including its antimeridian handling."""
+    geometry = geometries([str(rhealpix_id)], dggs=rhealpix_dggs)[0]
+    if not hasattr(geometry, "geom_type"):
+        geometry = geometry.item()
+    return geometry
+
+
+def rhealpix2geo(rhealpix_ids, N_side=3):
     """
     Convert RHEALPix cell IDs to Shapely geometry objects.
 
@@ -40,18 +43,15 @@ def rhealpix2geo(rhealpix_ids, fix_antimeridian=None, N_side=3):
         RHEALPix cell ID(s) to convert. Can be a single string or a list of strings.
         Each ID should be a string starting with 'R' followed by numeric digits.
         Example format: "R31260335553825"
-    fix_antimeridian : Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        When True, apply antimeridian fixing to the resulting polygons.
-        Defaults to False when None or omitted.
     N_side : int, default 3
         Children per cell edge (2 or 3). Must match the DGGS used to create the IDs.
 
     Returns
     -------
-    shapely.geometry.Polygon or list of shapely.geometry.Polygon
-        If a single RHEALPix cell ID is provided, returns a single Shapely Polygon object.
-        If a list of IDs is provided, returns a list of Shapely Polygon objects.
-        Each polygon represents the boundaries of the corresponding RHEALPix cell.
+    shapely geometry, or a list of them
+        Built with ``rhealpixdggs.export.geometries``. A cell that crosses
+        the antimeridian is a MultiPolygon. A single id returns one geometry;
+        several ids return a list.
 
     Examples
     --------
@@ -67,19 +67,7 @@ def rhealpix2geo(rhealpix_ids, fix_antimeridian=None, N_side=3):
     rhealpix_polygons = []
     for rhealpix_id in rhealpix_ids:
         try:
-            rhealpix_cell = rhealpix_cell_from_id(rhealpix_id, dggs=rhealpix_dggs)
-            cell_polygon = rhealpix_cell_to_polygon(rhealpix_cell)
-            if fix_antimeridian == "shift" or fix_antimeridian == "shift_balanced":
-                cell_polygon = shift_balanced(
-                    cell_polygon, threshold_west=-149, threshold_east=149
-                )
-            elif fix_antimeridian == "shift_west":
-                cell_polygon = shift_west(cell_polygon, threshold=-149)
-            elif fix_antimeridian == "shift_east":
-                cell_polygon = shift_east(cell_polygon, threshold=149)
-            elif fix_antimeridian == "split":
-                cell_polygon = fix_polygon(cell_polygon)
-            rhealpix_polygons.append(cell_polygon)
+            rhealpix_polygons.append(_rhealpix_geometry(rhealpix_id, rhealpix_dggs))
         except Exception:
             continue
     if len(rhealpix_polygons) == 1:
@@ -111,21 +99,13 @@ def rhealpix2geo_cli():
         nargs="+",
         help="Input Rhealpix (string or list of strings)",
     )
-    parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
     add_rhealpix_n_side_argument(parser)
     args = parser.parse_args()
-    polys = rhealpix2geo(args.rhealpix, args.fix_antimeridian, N_side=args.N_side)
+    polys = rhealpix2geo(args.rhealpix, N_side=args.N_side)
     return polys
 
 
-def rhealpix2geojson(rhealpix_ids, fix_antimeridian=None, N_side=3, cell_metrics=False):
+def rhealpix2geojson(rhealpix_ids, N_side=3, cell_metrics=False):
     """
     Convert RHEALPix cell IDs to GeoJSON FeatureCollection.
 
@@ -139,16 +119,13 @@ def rhealpix2geojson(rhealpix_ids, fix_antimeridian=None, N_side=3, cell_metrics
         RHEALPix cell ID(s) to convert. Can be a single string or a list of strings.
         Each ID should be a string starting with 'R' followed by numeric digits.
         Example format: "R31260335553825"
-    fix_antimeridian : Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
-        When True, apply antimeridian fixing to the resulting polygons.
-        Defaults to False when None or omitted.
     N_side : int, default 3
         Children per cell edge (2 or 3). Must match the DGGS used to create the IDs.
 
     Returns
     -------
     dict
-        A GeoJSON FeatureCollection containing Polygon features for each valid
+        A GeoJSON FeatureCollection containing polygon features for each valid
         RHEALPix cell. Each feature includes properties with cell ID, resolution,
         and other metadata.
     """
@@ -160,17 +137,7 @@ def rhealpix2geojson(rhealpix_ids, fix_antimeridian=None, N_side=3, cell_metrics
         try:
             rhealpix_cell = rhealpix_cell_from_id(rhealpix_id, dggs=rhealpix_dggs)
             resolution = rhealpix_cell.resolution
-            cell_polygon = rhealpix_cell_to_polygon(rhealpix_cell)
-            if fix_antimeridian == "shift" or fix_antimeridian == "shift_balanced":
-                cell_polygon = shift_balanced(
-                    cell_polygon, threshold_west=-128, threshold_east=160
-                )
-            elif fix_antimeridian == "shift_west":
-                cell_polygon = shift_west(cell_polygon, threshold=-128)
-            elif fix_antimeridian == "shift_east":
-                cell_polygon = shift_east(cell_polygon, threshold=160)
-            elif fix_antimeridian == "split":
-                cell_polygon = fix_polygon(cell_polygon)
+            cell_polygon = _rhealpix_geometry(rhealpix_id, rhealpix_dggs)
             num_edges = 4
             if rhealpix_cell.ellipsoidal_shape == "dart":
                 num_edges = 3
@@ -213,14 +180,6 @@ def rhealpix2geojson_cli():
         nargs="+",
         help="Input Rhealpix",
     )
-    parser.add_argument(
-        "-fix",
-        "--fix_antimeridian",
-        type=str,
-        choices=FIX_ANTIMERIDIAN_CHOICES,
-        default=None,
-        help="Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none",
-    )
     add_rhealpix_n_side_argument(parser)
     parser.add_argument(
         "-cell_metrics",
@@ -233,7 +192,6 @@ def rhealpix2geojson_cli():
     geojson_data = json.dumps(
         rhealpix2geojson(
             args.rhealpix,
-            args.fix_antimeridian,
             N_side=args.N_side,
             cell_metrics=args.cell_metrics,
         )

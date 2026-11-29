@@ -306,9 +306,7 @@ def polygon2a5(
 
                 if cell_polygon.intersects(polygon):
                     intersecting_cells[current_cell_id] = cell_polygon
-                    neighbors = a5.uncompact(
-                        a5.grid_disk_vertex(current_cell_id, 1), resolution
-                    )
+                    neighbors = a5.uncompact(a5.grid_disk_vertex(current_cell_id, 1))
                     for neighbor_id in neighbors:
                         if neighbor_id not in covered_cells:
                             queue.append(neighbor_id)
@@ -418,7 +416,7 @@ def polygon2a5_new(
 
         # Expand to the target resolution so each cell can be predicate-filtered
         try:
-            candidate_cells = a5.uncompact(compacted_cells, resolution)
+            candidate_cells = a5.uncompact(compacted_cells)
         except Exception:
             candidate_cells = list(compacted_cells)
 
