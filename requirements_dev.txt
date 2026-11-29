@@ -5,7 +5,7 @@ dggal~=0.0.7
 dggrid4py>=0.7.2
 rhealpixdggs>=1.0.0
 ease-dggs>=0.1.0
-gars-field>=0.3.4
+gars-field>=0.3.3
 geopandas
 fiona
 scipy
