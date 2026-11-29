@@ -1,0 +1,9 @@
+DGGRID 9.1, GDAL-free portable build
+platform:        windows-x86_64
+upstream commit: https://github.com/sahrk/DGGRID/commit/4f8bf6150ae0e77fd669c8ed8a5e1cffa9664b36
+upstream line:   v9.1
+built from:      https://github.com/allixender/DGGRID_portables/commit/b974d25e0d518c87548b1c63bc09487c5b856bc2
+zig:             0.16.0
+patch:           patches/v9.1/0001-output-streams-binary-mode.patch
+patch:           patches/v9.1/0002-authalic-inverse-tolerance-quad-long-double.patch
+license:         AGPL-3.0 (see LICENSE)

@@ -3,9 +3,9 @@ h3>=4.5.1
 pya5>=1.0.0
 dggal~=0.0.7
 dggrid4py>=0.7.2
-# rhealpixdggs>=0.5.13  # To avoid conflicts between dggrid4py and rhealpixdggs
+rhealpixdggs>=1.0.0
 ease-dggs>=0.1.0
-gars-field>=0.3.3
+gars-field>=0.3.4
 geopandas
 fiona
 scipy
@@ -15,9 +15,9 @@ requests
 gdown
 pyarrow
 matplotlib
-shapely>=2.0.7  # To avoid conflicts between dggrid4py and rhealpixdggs
-seaborn>=0.13.2
-pytest>=9.0.3
-pytest-cov>=7.1.0
+shapely
+seaborn
+pytest
+pytest-cov
 ruff
 numpy
