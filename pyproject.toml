@@ -7,7 +7,7 @@ name = "vgrid"
 version = "1.4.25"
 description = "Vgrid - A unified framework for working with DGGS"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.13"
 license = {text = "MIT"}
 keywords = ["Vgrid", "DGGS"]
 authors = [
