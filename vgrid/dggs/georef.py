@@ -146,20 +146,27 @@ def decode(georef, centerp=False):
 
 ## Added by Vgrid
 def georefcell(georef_id: str):
-    """Decode GEOREF to center and bounding box (Vgrid helper)."""
-    center_lat, center_lon, resolution = decode(georef_id, True)
-    if resolution == 0:
-        grid_size = 15.0
-    elif resolution == 1:
-        grid_size = 1.0
-    elif resolution > 1:
-        grid_size = 1 / (6 * 10 ** (resolution - 1))
-    else:
-        raise ValueError(f"Invalid resolution: {resolution}")
+    """Decode GEOREF to center, bounds, and Vgrid resolution.
 
-    min_lon = float(int(center_lon // grid_size) * grid_size)
-    max_lon = min_lon + grid_size
-    min_lat = float(int(center_lat // grid_size) * grid_size)
+    Code length follows the World Geographic Reference System:
+    2 letters are the 15° quadrangle (resolution 0), 4 letters are the 1°
+    quadrangle (resolution 1), and longer codes are minute subdivisions.
+    """
+    center_lat, center_lon, prec = decode(georef_id, True)
+    min_lat, min_lon, _ = decode(georef_id, False)
+    if prec <= -1:
+        resolution = 0
+        grid_size = 15.0
+    elif prec == 0:
+        resolution = 1
+        grid_size = 1.0
+    elif prec > 1:
+        resolution = prec
+        grid_size = 1 / (6 * 10 ** (prec - 1))
+    else:
+        raise ValueError(f"Invalid resolution: {prec}")
+
     max_lat = min_lat + grid_size
+    max_lon = min_lon + grid_size
 
     return center_lat, center_lon, min_lat, min_lon, max_lat, max_lon, resolution

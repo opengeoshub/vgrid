@@ -20,7 +20,7 @@ from collections import deque
 from shapely.geometry import MultiPoint
 import geopandas as gpd
 from tqdm import tqdm
-from vgrid.dggs.rhealpixdggs.rhp_wrappers import linetrace
+from rhealpixdggs.rhp_wrappers import linetrace
 from vgrid.utils.geometry import dggs_cell_row
 from vgrid.conversion.dggscompact.rhealpixcompact import rhealpix_compact
 from vgrid.conversion.dggs2geo.rhealpix2geo import rhealpix2geo

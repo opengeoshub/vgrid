@@ -249,7 +249,7 @@ def isea3hgrid(
 
     if bbox is None:
         bbox = [-180, -90, 180, 90]
-        total_cells = 20 * (7**resolution)
+        total_cells = 10 * (3**resolution) + 2
         if total_cells > MAX_CELLS:
             raise ValueError(
                 f"Resolution {resolution} will generate {total_cells} cells which exceeds the limit of {MAX_CELLS}"

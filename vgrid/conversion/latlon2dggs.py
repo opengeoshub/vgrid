@@ -739,17 +739,27 @@ def latlon2georef(lat, lon, res):
     Args:
         lat (float): Latitude in decimal degrees
         lon (float): Longitude in decimal degrees
-        res (int): GEOREF resolution [0-10]
+        res (int): GEOREF resolution [0-10]. Resolution 0 is the 15°
+            quadrangle and returns 2 letters.
 
     Returns:
         str: GEOREF code
 
     Example:
-        >>> latlon2georef(10.775275567242561, 106.70679737574993, 5)
-        'MK1234567890'
+        >>> latlon2georef(10.775275567242561, 106.70679737574993, 0)
+        'VG'
     """
     res = validate_georef_resolution(res)
-    georef_id = georef.encode(lat, lon, res)
+    # GeographicLib precision -1 is the 15° quadrangle (2 letters) and 0 is
+    # the 1° quadrangle (4 letters). Vgrid resolution 0 and 1 are those levels.
+    # Finer resolutions match GeographicLib precision from 1' upward.
+    if res == 0:
+        prec = -1
+    elif res == 1:
+        prec = 0
+    else:
+        prec = res
+    georef_id = georef.encode(lat, lon, prec)
     return georef_id
 
 

@@ -20,7 +20,7 @@ dependencies = [
     "pya5>=0.10.0",
     "dggal~=0.0.6",
     "dggrid4py>=0.5.3",
-    # "rhealpixdggs>=0.6.0", # To avoid conflicts between dggrid4py and rhealpixdggs
+    "rhealpixdggs>=1.0.0",
     "ease-dggs>=0.1.0",
     "gars-field>=0.3.3",
     "geopandas",

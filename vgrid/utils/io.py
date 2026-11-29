@@ -92,8 +92,8 @@ def get_rhealpix_dggs(N_side: int = 3, north_square: int = 1, south_square: int 
     Defaults match conversion paths (``north_square=1``, ``south_square=3``,
     ``N_side=3``).
     """
-    from vgrid.dggs.rhealpixdggs.dggs import RHEALPixDGGS
-    from vgrid.dggs.rhealpixdggs.ellipsoids import WGS84_ELLIPSOID
+    from rhealpixdggs.dggs import RHEALPixDGGS
+    from rhealpixdggs.ellipsoids import WGS84_ELLIPSOID
 
     N_side = validate_rhealpix_n_side(N_side)
     return RHEALPixDGGS(

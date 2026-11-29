@@ -14,7 +14,7 @@ import shapely
 from pyproj import CRS as PyprojCRS, Geod
 from shapely.geometry import Point, Polygon, mapping, MultiPolygon, box
 from shapely.wkt import loads
-from vgrid.dggs.rhealpixdggs.utils import my_round
+from rhealpixdggs.utils import my_round
 from vgrid.dggs.eaggr.enums.shape_string_format import ShapeStringFormat
 from vgrid.dggs.eaggr.eaggr import Eaggr
 from vgrid.dggs.eaggr.enums.model import Model
