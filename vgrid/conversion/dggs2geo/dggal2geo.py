@@ -19,7 +19,7 @@ from vgrid.utils.geometry import dggs_geojson_feature
 from vgrid.utils.constants import DGGAL_TYPES
 from vgrid.utils.geometry import dggal_to_geo
 from vgrid.utils.io import validate_dggal_type
-from vgrid.utils.antimeridian import fix_polygon
+from antimeridian import fix_polygon
 
 app = Application(appGlobals=globals())
 pydggal_setup(app)

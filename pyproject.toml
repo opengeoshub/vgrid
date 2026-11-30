@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vgrid"
-version = "1.4.25"
+version = "1.4.26"
 description = "Vgrid - A unified framework for working with DGGS"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,6 +23,7 @@ dependencies = [
     "rhealpixdggs>=1.0.0",
     "ease-dggs>=0.1.0",
     "gars-field>=0.3.3",
+    "antimeridian>=0.5.0",
     "geopandas",
     "fiona",
     "scipy",

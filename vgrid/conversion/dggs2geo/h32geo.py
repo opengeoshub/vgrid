@@ -16,7 +16,7 @@ import h3
 from shapely.geometry import Polygon
 from vgrid.utils.geometry import shift_balanced, shift_west, shift_east
 from vgrid.utils.geometry import dggs_geojson_feature
-from vgrid.utils.antimeridian import fix_polygon
+from antimeridian import fix_polygon
 from vgrid.utils.constants import FIX_ANTIMERIDIAN_CHOICES
 
 

@@ -6,6 +6,7 @@ dggrid4py>=0.7.2
 rhealpixdggs>=1.0.0
 ease-dggs>=0.1.0
 gars-field>=0.3.3
+antimeridian>=0.5.0
 geopandas
 fiona
 scipy
@@ -17,6 +18,7 @@ pyarrow
 matplotlib
 shapely
 seaborn
+antimeridian>=0.5.0
 pytest
 pytest-cov
 ruff
