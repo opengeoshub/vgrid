@@ -15,7 +15,7 @@ import argparse
 import a5
 from shapely.geometry import Polygon
 from vgrid.utils.geometry import dggs_geojson_feature
-from vgrid.utils.antimeridian import fix_polygon
+from antimeridian import fix_polygon
 
 
 def a52geo(a5_hexes, options=None, split_antimeridian=False):

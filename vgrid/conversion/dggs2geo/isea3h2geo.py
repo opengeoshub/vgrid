@@ -34,7 +34,7 @@ from vgrid.utils.geometry import (
 )
 
 geod = Geod(ellps="WGS84")
-from vgrid.utils.antimeridian import fix_polygon
+from antimeridian import fix_polygon
 from vgrid.utils.constants import FIX_ANTIMERIDIAN_CHOICES
 
 

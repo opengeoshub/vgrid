@@ -25,7 +25,7 @@ if platform.system() == "Windows":
 
 from vgrid.utils.geometry import isea4t_cell_to_polygon, dggs_geojson_feature
 from vgrid.utils.geometry import shift_balanced, shift_west, shift_east
-from vgrid.utils.antimeridian import fix_polygon
+from antimeridian import fix_polygon
 from vgrid.utils.constants import FIX_ANTIMERIDIAN_CHOICES
 
 
