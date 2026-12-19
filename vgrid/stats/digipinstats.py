@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VCENTER_QUAD,
     AUTHALIC_RADIUS,
 )
-from vgrid.generator.digipingrid import digipingrid
+from vgrid.generator.digipingen import digipingen
 from vgrid.utils.geometry import (
     check_crossing_geom,
     characteristic_length_scale,
@@ -180,7 +180,7 @@ def digipininspect(resolution, verbose=True):
             - cvh: Convex Hull compactness
     """
     resolution = validate_digipin_resolution(resolution)
-    digipin_gdf = digipingrid(
+    digipin_gdf = digipingen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     digipin_gdf["crossed"] = digipin_gdf["geometry"].apply(check_crossing_geom)

@@ -4,7 +4,7 @@ Vector to Maidenhead Module
 Convert vector geometries to Maidenhead locator cells using
 :func:`~vgrid.conversion.latlon2dggs.latlon2maidenhead`,
 :func:`~vgrid.conversion.dggs2geo.maidenhead2geo.maidenhead2geo`, and for lines and polygons
-the same bbox-relative grid walk as :func:`~vgrid.generator.maidenheadgrid.maidenhead_grid_within_bbox`
+the same bbox-relative grid walk as :func:`~vgrid.generator.maidenheadgen.maidenhead_gen_within_bbox`
 (indexed from ``(-90, -180)`` with resolution-dependent cell sizes).
 """
 
@@ -43,7 +43,7 @@ max_res = DGGS_TYPES["maidenhead"]["max_res"]
 
 
 def _maidenhead_lon_lat_width(resolution):
-    """Cell width in degrees (lon, lat) — matches :mod:`vgrid.generator.maidenheadgrid`."""
+    """Cell width in degrees (lon, lat) — matches :mod:`vgrid.generator.maidenheadgen`."""
     if resolution == 1:
         return 20.0, 10.0
     if resolution == 2:
@@ -59,7 +59,7 @@ def _maidenhead_cell_records_for_bbox(resolution, bbox, cell_metrics=False):
     """
     Build graticule records for all Maidenhead cells whose axis-aligned bounds overlap
     ``bbox`` (``[min_lon, min_lat, max_lon, max_lat]``), same indexing as
-    ``maidenhead_grid_within_bbox`` (no tqdm).
+    ``maidenhead_gen_within_bbox`` (no tqdm).
     """
     resolution = validate_maidenhead_resolution(resolution)
     lon_width, lat_width = _maidenhead_lon_lat_width(resolution)
@@ -316,7 +316,7 @@ def vector2maidenhead(
     Convert vector data to Maidenhead grid cells.
 
     ``resolution`` is ``1..4``. Lines and polygons walk the same bbox-relative
-    Maidenhead lattice as ``maidenhead_grid_within_bbox`` (implemented locally).
+    Maidenhead lattice as ``maidenhead_gen_within_bbox`` (implemented locally).
     """
     if not topology and resolution is None:
         raise ValueError("resolution parameter is required when topology=False")

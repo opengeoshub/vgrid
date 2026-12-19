@@ -4,10 +4,10 @@ Maidenhead Grid Generator Module
 Generates Maidenhead DGGS grids for specified resolutions with automatic cell generation and validation using amateur radio grid square system.
 
 Key Functions:
-- maidenhead_grid(): Main grid generation function for whole world
-- maidenhead_grid_within_bbox(): Grid generation within bounding box
-- maidenheadgrid(): User-facing function with multiple output formats
-- maidenheadgrid_cli(): Command-line interface for grid generation
+- maidenhead_gen(): Main grid generation function for whole world
+- maidenhead_gen_within_bbox(): Grid generation within bounding box
+- maidenheadgen(): User-facing function with multiple output formats
+- maidenheadgen_cli(): Command-line interface for grid generation
 
 Reference:
     https://github.com/ha8tks/Leaflet.Maidenhead
@@ -32,7 +32,7 @@ from vgrid.utils.io import (
 from vgrid.conversion.dggs2geo.maidenhead2geo import maidenhead2geo
 
 
-def maidenhead_grid(resolution, cell_metrics=False, verbose=True):
+def maidenhead_gen(resolution, cell_metrics=False, verbose=True):
     resolution = validate_maidenhead_resolution(resolution)
     if resolution == 1:
         lon_width, lat_width = 20, 10
@@ -85,7 +85,7 @@ def maidenhead_grid(resolution, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(maidenhead_records, geometry="geometry", crs="EPSG:4326")
 
 
-def maidenhead_grid_within_bbox(resolution, bbox, cell_metrics=False, verbose=True):
+def maidenhead_gen_within_bbox(resolution, bbox, cell_metrics=False, verbose=True):
     resolution = validate_maidenhead_resolution(resolution)
     # Define the grid parameters based on the resolution
     if resolution == 1:
@@ -154,7 +154,7 @@ def maidenhead_grid_within_bbox(resolution, bbox, cell_metrics=False, verbose=Tr
     return gpd.GeoDataFrame(maidenhead_records, geometry="geometry", crs="EPSG:4326")
 
 
-def maidenhead_grid_ids(resolution, verbose=True):
+def maidenhead_gen_ids(resolution, verbose=True):
     """
     Return a list of Maidenhead IDs for the whole world at the given resolution.
     """
@@ -199,7 +199,7 @@ def maidenhead_grid_ids(resolution, verbose=True):
     return ids
 
 
-def maidenhead_grid_within_bbox_ids(resolution, bbox, verbose=True):
+def maidenhead_gen_within_bbox_ids(resolution, bbox, verbose=True):
     """
     Return a list of Maidenhead IDs intersecting the given bbox at the given resolution.
     """
@@ -252,7 +252,7 @@ def maidenhead_grid_within_bbox_ids(resolution, bbox, verbose=True):
     return ids
 
 
-def maidenheadgrid(
+def maidenheadgen(
     resolution, bbox=None, output_format="gpd", cell_metrics=False, verbose=True
 ):
     """
@@ -274,9 +274,9 @@ def maidenheadgrid(
             raise ValueError(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = maidenhead_grid(resolution, cell_metrics=cell_metrics, verbose=verbose)
+        gdf = maidenhead_gen(resolution, cell_metrics=cell_metrics, verbose=verbose)
     else:
-        gdf = maidenhead_grid_within_bbox(
+        gdf = maidenhead_gen_within_bbox(
             resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
         )
 
@@ -284,7 +284,7 @@ def maidenheadgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def maidenheadgrid_cli():
+def maidenheadgen_cli():
     parser = argparse.ArgumentParser(description="Generate Maidenhead DGGS")
     parser.add_argument(
         "-r",
@@ -320,7 +320,7 @@ def maidenheadgrid_cli():
     args = parser.parse_args()
 
     try:
-        result = maidenheadgrid(
+        result = maidenheadgen(
             args.resolution,
             args.bbox,
             args.output_format,
@@ -335,4 +335,4 @@ def maidenheadgrid_cli():
 
 
 if __name__ == "__main__":
-    maidenheadgrid_cli()
+    maidenheadgen_cli()

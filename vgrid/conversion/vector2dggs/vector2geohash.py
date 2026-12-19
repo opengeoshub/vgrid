@@ -21,7 +21,7 @@ import geopandas as gpd
 from vgrid.conversion.dggs2geo.geohash2geo import geohash2geo
 from vgrid.dggs import geohash
 from vgrid.utils.geometry import dggs_cell_row
-from vgrid.generator.geohashgrid import expand_geohash_bbox
+from vgrid.generator.geohashgen import expand_geohash_bbox
 from vgrid.utils.constants import INITIAL_GEOHASHES
 
 from vgrid.conversion.dggscompact.geohashcompact import geohashcompact

@@ -49,9 +49,9 @@ def qtm_bin(
     # Generate QTM grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "qtm"
-    from vgrid.generator.qtmgrid import qtm_grid_within_bbox
+    from vgrid.generator.qtmgen import qtm_gen_within_bbox
 
-    grid_gdf = qtm_grid_within_bbox(
+    grid_gdf = qtm_gen_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

@@ -4,10 +4,10 @@ ISEA4T Grid Generator Module
 Generates ISEA4T DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical triangular grid system.
 
 Key Functions:
-- isea4t_grid(): Main grid generation function for whole world
-- isea4t_grid_within_bbox(): Grid generation within bounding box
-- isea4tgrid(): User-facing function with multiple output formats
-- isea4tgrid_cli(): Command-line interface for grid generation
+- isea4t_gen(): Main grid generation function for whole world
+- isea4t_gen_within_bbox(): Grid generation within bounding box
+- isea4tgen(): User-facing function with multiple output formats
+- isea4tgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -97,7 +97,7 @@ def _isea4t_row_from_id(isea4t_id, fix_antimeridian=None, cell_metrics=False):
     )
 
 
-def isea4t_grid(
+def isea4t_gen(
     resolution, fix_antimeridian=None, compact=False, cell_metrics=False, verbose=True
 ):
     resolution = validate_isea4t_resolution(resolution)
@@ -114,7 +114,7 @@ def isea4t_grid(
     return gpd.GeoDataFrame(isea4t_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def isea4t_grid_within_bbox(
+def isea4t_gen_within_bbox(
     resolution,
     bbox,
     fix_antimeridian=None,
@@ -125,7 +125,7 @@ def isea4t_grid_within_bbox(
     resolution = validate_isea4t_resolution(resolution)
     bbox = validate_bbox(bbox)
     if is_full_world_bbox(bbox):
-        return isea4t_grid(
+        return isea4t_gen(
             resolution,
             fix_antimeridian=fix_antimeridian,
             compact=compact,
@@ -160,7 +160,7 @@ def isea4t_grid_within_bbox(
     return gpd.GeoDataFrame(isea4t_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def isea4t_grid_ids(resolution, compact=False, verbose=True):
+def isea4t_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of ISEA4T cell IDs for the whole world at a given resolution.
     """
@@ -171,14 +171,14 @@ def isea4t_grid_ids(resolution, compact=False, verbose=True):
     return [str(cid) for cid in cell_ids]
 
 
-def isea4t_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def isea4t_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of ISEA4T cell IDs intersecting the given bounding box at a given resolution.
     """
     resolution = validate_isea4t_resolution(resolution)
     bbox = validate_bbox(bbox)
     if is_full_world_bbox(bbox):
-        return isea4t_grid_ids(resolution, compact=compact, verbose=verbose)
+        return isea4t_gen_ids(resolution, compact=compact, verbose=verbose)
 
     accuracy = ISEA4T_RES_ACCURACY_DICT.get(resolution)
     bounding_box = box(*bbox)
@@ -198,7 +198,7 @@ def isea4t_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     return cell_ids
 
 
-def isea4tgrid(
+def isea4tgen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -225,7 +225,7 @@ def isea4tgrid(
             raise ValueError(
                 f"Resolution {resolution} will generate {total_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = isea4t_grid(
+        gdf = isea4t_gen(
             resolution,
             fix_antimeridian=fix_antimeridian,
             compact=compact,
@@ -233,7 +233,7 @@ def isea4tgrid(
             verbose=verbose,
         )
     else:
-        gdf = isea4t_grid_within_bbox(
+        gdf = isea4t_gen_within_bbox(
             resolution,
             bbox,
             fix_antimeridian=fix_antimeridian,
@@ -245,7 +245,7 @@ def isea4tgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def isea4tgrid_cli():
+def isea4tgen_cli():
     parser = argparse.ArgumentParser(description="Generate OpenEaggr ISEA4T DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="Resolution [0..39]"
@@ -293,7 +293,7 @@ def isea4tgrid_cli():
     fix_antimeridian = args.fix_antimeridian
     if platform.system() == "Windows":
         try:
-            result = isea4tgrid(
+            result = isea4tgen(
                 resolution,
                 bbox,
                 args.output_format,
@@ -312,4 +312,4 @@ def isea4tgrid_cli():
 
 
 if __name__ == "__main__":
-    isea4tgrid_cli()
+    isea4tgen_cli()

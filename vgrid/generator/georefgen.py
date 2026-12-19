@@ -4,10 +4,10 @@ GEOREF Grid Generator Module
 Generates GEOREF DGGS grids for specified resolutions with automatic cell generation and validation using World Geographic Reference System.
 
 Key Functions:
-- georef_grid(): Main grid generation function with bounding box support
-- georef_grid_ids(): Returns list of GEOREF IDs for given bbox and resolution
-- georefgrid(): User-facing function with multiple output formats
-- georefgrid_cli(): Command-line interface for grid generation
+- georef_gen(): Main grid generation function with bounding box support
+- georef_gen_ids(): Returns list of GEOREF IDs for given bbox and resolution
+- georefgen(): User-facing function with multiple output formats
+- georefgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -27,7 +27,7 @@ from vgrid.conversion.latlon2dggs import latlon2georef
 from vgrid.conversion.dggs2geo.georef2geo import georef2geo
 
 
-def georef_grid(resolution, bbox=None, cell_metrics=False, verbose=True):
+def georef_gen(resolution, bbox=None, cell_metrics=False, verbose=True):
     resolution = validate_georef_resolution(resolution)
     if bbox is None:
         min_lon, min_lat, max_lon, max_lat = -180, -90, 180, 90
@@ -63,7 +63,7 @@ def georef_grid(resolution, bbox=None, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(georef_records, geometry="geometry", crs="EPSG:4326")
 
 
-def georef_grid_ids(resolution, bbox=None, verbose=True):
+def georef_gen_ids(resolution, bbox=None, verbose=True):
     """
     Return a list of GEOREF IDs for a given bounding box at the specified resolution.
 
@@ -100,7 +100,7 @@ def georef_grid_ids(resolution, bbox=None, verbose=True):
     return ids
 
 
-def georefgrid(
+def georefgen(
     resolution, bbox=None, output_format="gpd", cell_metrics=False, verbose=True
 ):
     """
@@ -116,12 +116,12 @@ def georefgrid(
     """
     if bbox is None:
         bbox = [-180, -90, 180, 90]
-    gdf = georef_grid(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
+    gdf = georef_gen(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
     output_name = f"georef_grid_{resolution}"
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def georefgrid_cli():
+def georefgen_cli():
     parser = argparse.ArgumentParser(description="Generate GEOREF DGGS")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="Resolution [0..4]"
@@ -151,7 +151,7 @@ def georefgrid_cli():
 
     args = parser.parse_args()
     try:
-        result = georefgrid(
+        result = georefgen(
             args.resolution,
             args.bbox,
             args.output_format,
@@ -166,4 +166,4 @@ def georefgrid_cli():
 
 
 if __name__ == "__main__":
-    georefgrid_cli()
+    georefgen_cli()

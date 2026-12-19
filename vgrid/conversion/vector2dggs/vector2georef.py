@@ -4,7 +4,7 @@ Vector to GEOREF Module
 Convert vector geometries to World Geographic Reference System (GEOREF) cells,
 mirroring :mod:`vector2geohash` but using :func:`~vgrid.conversion.latlon2dggs.latlon2georef`,
 :func:`~vgrid.conversion.dggs2geo.georef2geo.georef2geo`, and the same bbox lattice as
-:func:`~vgrid.generator.georefgrid.georef_grid` (``numpy.arange`` over bounds at
+:func:`~vgrid.generator.georefgen.georef_gen` (``numpy.arange`` over bounds at
 :data:`~vgrid.utils.constants.GEOREF_RESOLUTION_DEGREES` for the target resolution).
 """
 

@@ -15,7 +15,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.georefgrid import georefgrid
+from vgrid.generator.georefgen import georefgen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -164,7 +164,7 @@ def georefinspect(resolution: int, verbose=True):
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    georef_gdf = georefgrid(
+    georef_gdf = georefgen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     georef_gdf["crossed"] = georef_gdf["geometry"].apply(check_crossing_geom)

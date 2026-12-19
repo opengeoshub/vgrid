@@ -25,7 +25,7 @@ from vgrid.utils.geometry import (
     footprint_gdf_from_raster,
     nearest_neighbour_from_grid,
 )
-from vgrid.generator.maidenheadgrid import maidenhead_grid_within_bbox
+from vgrid.generator.maidenheadgen import maidenhead_gen_within_bbox
 from vgrid.stats.maidenheadstats import maidenhead_metrics
 from vgrid.utils.constants import (
     DGGS_TYPES,
@@ -91,7 +91,7 @@ def _raster2maidenhead_nearest_neighbour(
 ) -> gpd.GeoDataFrame:
     footprint = footprint_gdf_from_raster(raster_path)
     bbox = list(footprint.total_bounds)
-    grid_gdf = maidenhead_grid_within_bbox(
+    grid_gdf = maidenhead_gen_within_bbox(
         resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
     )
     return apply_bin_cell_metrics(

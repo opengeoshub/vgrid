@@ -183,9 +183,9 @@ DGGRID_TYPES = {
         "default_res": 12,
     },  # error when calling dggrid_instance.grid_stats_table
     "FULLER3H": {"min_res": 0, "max_res": 35, "default_res": 20},
-    "FULLER4H": {"min_res": 0, "max_res": 30, "default_res": 16},
+    "FULLER4H": {"min_res": 0, "max_res": 29, "default_res": 16},
     "FULLER4T": {"min_res": 0, "max_res": 29, "default_res": 15},
-    "FULLER4D": {"min_res": 0, "max_res": 30, "default_res": 16},
+    "FULLER4D": {"min_res": 0, "max_res": 29, "default_res": 16},
     "FULLER43H": {"min_res": 0, "max_res": 18, "default_res": 10},
     "FULLER7H": {"min_res": 0, "max_res": 21, "default_res": 11},
 }

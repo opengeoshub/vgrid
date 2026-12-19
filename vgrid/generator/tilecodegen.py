@@ -4,10 +4,10 @@ Tilecode Grid Generator Module
 Generates Tilecode DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical geospatial indexing system.
 
 Key Functions:
-- tilecode_grid(): Main grid generation function with bounding box support
+- tilecode_gen(): Main grid generation function with bounding box support
 - tilecode_grid_resample(): Grid generation within GeoJSON features
-- tilecodegrid(): User-facing function with multiple output formats
-- tilecodegrid_cli(): Command-line interface for grid generation
+- tilecodegen(): User-facing function with multiple output formats
+- tilecodegen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -35,7 +35,7 @@ def _tilecode_ids_for_bbox(resolution, bbox):
     ]
 
 
-def tilecode_grid(resolution, bbox, compact=False, cell_metrics=False, verbose=True):
+def tilecode_gen(resolution, bbox, compact=False, cell_metrics=False, verbose=True):
     resolution = validate_tilecode_resolution(resolution)
     tilecode_ids = _tilecode_ids_for_bbox(resolution, bbox)
     if compact:
@@ -64,7 +64,7 @@ def tilecode_grid(resolution, bbox, compact=False, cell_metrics=False, verbose=T
     return gpd.GeoDataFrame(tilecode_records, geometry="geometry", crs="EPSG:4326")
 
 
-def tilecode_grid_ids(resolution, compact=False, verbose=True):
+def tilecode_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of Tilecode IDs for the whole world at the given resolution.
     """
@@ -76,7 +76,7 @@ def tilecode_grid_ids(resolution, compact=False, verbose=True):
     return tilecode_ids
 
 
-def tilecode_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def tilecode_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of Tilecode IDs intersecting the given bounding box at the given resolution.
     """
@@ -87,7 +87,7 @@ def tilecode_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True)
     return tilecode_ids
 
 
-def tilecodegrid(
+def tilecodegen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -115,7 +115,7 @@ def tilecodegrid(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
 
-    gdf = tilecode_grid(
+    gdf = tilecode_gen(
         resolution, bbox, compact=compact, cell_metrics=cell_metrics, verbose=verbose
     )
 
@@ -123,7 +123,7 @@ def tilecodegrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def tilecodegrid_cli():
+def tilecodegen_cli():
     parser = argparse.ArgumentParser(description="Generate Tilecode DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="resolution [0..29]"
@@ -171,7 +171,7 @@ def tilecodegrid_cli():
             print("Please select a smaller resolution and try again.")
             return
     try:
-        result = tilecodegrid(
+        result = tilecodegen(
             resolution,
             bbox,
             args.output_format,
@@ -187,4 +187,4 @@ def tilecodegrid_cli():
 
 
 if __name__ == "__main__":
-    tilecodegrid_cli()
+    tilecodegen_cli()

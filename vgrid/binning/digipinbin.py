@@ -49,9 +49,9 @@ def digipin_bin(
     # Generate DIGIPIN grid covering the points' bbox
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "digipin"
-    from vgrid.generator.digipingrid import digipin_grid
+    from vgrid.generator.digipingen import digipin_gen
 
-    grid_gdf = digipin_grid(
+    grid_gdf = digipin_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

@@ -4,9 +4,9 @@ MGRS Grid Generator Module
 Generates MGRS (Military Grid Reference System) DGGS grids for specified resolutions with automatic cell generation and validation using NATO military coordinate system.
 
 Key Functions:
-- mgrs_grid(): Main grid generation function with GZD support
-- mgrsgrid(): User-facing function with multiple output formats
-- mgrsgrid_cli(): Command-line interface for grid generation
+- mgrs_gen(): Main grid generation function with GZD support
+- mgrsgen(): User-facing function with multiple output formats
+- mgrsgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -35,7 +35,7 @@ def is_valid_gzd(gzd):
     return bool(re.match(pattern, gzd))
 
 
-def mgrs_grid(gzd, resolution, cell_metrics=False, verbose=True):
+def mgrs_gen(gzd, resolution, cell_metrics=False, verbose=True):
     resolution = validate_mgrs_resolution(resolution)
     # Reference: https://www.maptools.com/tutorials/utm/details
     cell_size = 100_000 // (10**resolution)
@@ -131,7 +131,7 @@ def mgrs_grid(gzd, resolution, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(mgrs_records, geometry="geometry", crs="EPSG:4326")
 
 
-def mgrs_grid_ids(gzd, resolution, verbose=True):
+def mgrs_gen_ids(gzd, resolution, verbose=True):
     """
     Return a list of MGRS IDs for a given GZD and resolution.
     """
@@ -216,7 +216,7 @@ def mgrs_grid_ids(gzd, resolution, verbose=True):
     return ids
 
 
-def mgrsgrid(gzd, resolution, output_format="gpd", cell_metrics=False, verbose=True):
+def mgrsgen(gzd, resolution, output_format="gpd", cell_metrics=False, verbose=True):
     """
     Generate MGRS grid for pure Python usage.
 
@@ -230,13 +230,13 @@ def mgrsgrid(gzd, resolution, output_format="gpd", cell_metrics=False, verbose=T
     """
     if not is_valid_gzd(gzd):
         raise ValueError("Invalid GZD. Please input a valid GZD.")
-    gdf = mgrs_grid(gzd, resolution, cell_metrics=cell_metrics, verbose=verbose)
+    gdf = mgrs_gen(gzd, resolution, cell_metrics=cell_metrics, verbose=verbose)
 
     output_name = f"mgrs_grid_{resolution}"
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def mgrsgrid_cli():
+def mgrsgen_cli():
     parser = argparse.ArgumentParser(description="Generate MGRS DGGS.")
     parser.add_argument(
         "-r",
@@ -278,7 +278,7 @@ def mgrsgrid_cli():
     resolution = args.resolution
 
     try:
-        result = mgrsgrid(
+        result = mgrsgen(
             gzd,
             resolution,
             args.output_format,
@@ -293,4 +293,4 @@ def mgrsgrid_cli():
 
 
 if __name__ == "__main__":
-    mgrsgrid_cli()
+    mgrsgen_cli()

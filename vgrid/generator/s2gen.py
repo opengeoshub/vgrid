@@ -4,10 +4,10 @@ S2 Grid Generator Module
 Generates S2 DGGS grids for specified resolutions and bounding boxes with automatic cell generation and validation.
 
 Key Functions:
-- s2_grid(): Main grid generation function with bounding box support
-- s2_grid_ids(): Returns list of S2 cell tokens for given resolution and bbox
-- s2grid(): User-facing function with multiple output formats
-- s2grid_cli(): Command-line interface for grid generation
+- s2_gen(): Main grid generation function with bounding box support
+- s2_gen_ids(): Returns list of S2 cell tokens for given resolution and bbox
+- s2gen(): User-facing function with multiple output formats
+- s2gen_cli(): Command-line interface for grid generation
 
 Reference:
     https://github.com/aaliddell/s2cell,
@@ -53,7 +53,7 @@ def _s2_compact_cell_ids(cell_ids, verbose=True):
     return [s2.CellId.from_token(token) for token in compacted]
 
 
-def s2_grid(
+def s2_gen(
     resolution,
     bbox,
     fix_antimeridian=None,
@@ -109,7 +109,7 @@ def s2_grid(
     return gpd.GeoDataFrame(s2_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def s2_grid_ids(resolution, bbox, fix_antimeridian=None, compact=False, verbose=True):
+def s2_gen_ids(resolution, bbox, fix_antimeridian=None, compact=False, verbose=True):
     """
     Return a list of S2 cell tokens for a given resolution and bounding box.
     fix_antimeridian : Antimeridian fixing method: shift, shift_balanced, shift_west, shift_east, split, none
@@ -136,7 +136,7 @@ def s2_grid_ids(resolution, bbox, fix_antimeridian=None, compact=False, verbose=
     return [cell_id.to_token() for cell_id in cell_ids]
 
 
-def s2grid(
+def s2gen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -164,7 +164,7 @@ def s2grid(
             raise ValueError(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-    gdf = s2_grid(
+    gdf = s2_gen(
         resolution,
         bbox,
         fix_antimeridian=fix_antimeridian,
@@ -176,7 +176,7 @@ def s2grid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def s2grid_cli():
+def s2gen_cli():
     """CLI interface for generating S2 grid."""
     parser = argparse.ArgumentParser(description="Generate S2 DGGS.")
     parser.add_argument(
@@ -221,7 +221,7 @@ def s2grid_cli():
 
     args = parser.parse_args()
     try:
-        result = s2grid(
+        result = s2gen(
             args.resolution,
             args.bbox,
             args.output_format,
@@ -238,4 +238,4 @@ def s2grid_cli():
 
 
 if __name__ == "__main__":
-    s2grid_cli()
+    s2gen_cli()

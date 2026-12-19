@@ -171,7 +171,7 @@ def polyline2digipin(
         max_lat = min(max_lat, BOUNDS["maxLat"])
         max_lon = min(max_lon, BOUNDS["maxLon"])
 
-        # Calculate sampling density based on resolution (following digipingrid.py approach)
+        # Calculate sampling density based on resolution (following digipingen.py approach)
         # Each level divides the cell by 4 (2x2 grid)
         base_width = 9.0  # degrees at resolution 1
         factor = 0.25 ** (resolution - 1)  # each level divides by 4
@@ -279,7 +279,7 @@ def polygon2digipin(
         max_lat = min(max_lat, BOUNDS["maxLat"])
         max_lon = min(max_lon, BOUNDS["maxLon"])
 
-        # Calculate sampling density based on resolution (following digipingrid.py approach)
+        # Calculate sampling density based on resolution (following digipingen.py approach)
         # Each level divides the cell by 4 (2x2 grid)
         base_width = 9.0  # degrees at resolution 1
         factor = 0.25 ** (resolution - 1)  # each level divides by 4

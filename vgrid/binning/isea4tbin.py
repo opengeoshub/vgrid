@@ -60,9 +60,9 @@ def isea4t_bin(
     # Generate ISEA4T grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "isea4t"
-    from vgrid.generator.isea4tgrid import isea4t_grid_within_bbox
+    from vgrid.generator.isea4tgen import isea4t_gen_within_bbox
 
-    grid_gdf = isea4t_grid_within_bbox(
+    grid_gdf = isea4t_gen_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         fix_antimeridian=fix_antimeridian,

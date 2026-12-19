@@ -2,7 +2,7 @@
 Maidenhead Grid Binning Module
 
 Bins point data into Maidenhead locator cells using
-:func:`~vgrid.generator.maidenheadgrid.maidenhead_grid_within_bbox` over the points'
+:func:`~vgrid.generator.maidenheadgen.maidenhead_gen_within_bbox` over the points'
 bounding box and the same aggregation pattern as :mod:`geohashbin`.
 
 Key Functions:
@@ -17,7 +17,7 @@ import os
 import geopandas as gpd
 from vgrid.utils.geometry import apply_bin_cell_metrics
 
-from vgrid.generator.maidenheadgrid import maidenhead_grid_within_bbox
+from vgrid.generator.maidenheadgen import maidenhead_gen_within_bbox
 from vgrid.utils.constants import (
     DGGS_TYPES,
     OUTPUT_FORMATS,
@@ -73,7 +73,7 @@ def maidenhead_bin(
 
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "maidenhead"
-    grid_gdf = maidenhead_grid_within_bbox(
+    grid_gdf = maidenhead_gen_within_bbox(
         resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

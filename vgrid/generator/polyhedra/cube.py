@@ -12,7 +12,7 @@ Reference:
 """
 
 import argparse
-from vgrid.generator.s2grid import s2_grid
+from vgrid.generator.s2gen import s2_gen
 from vgrid.utils.constants import OUTPUT_FORMATS, STRUCTURED_FORMATS
 from vgrid.utils.io import convert_to_output_format
 
@@ -30,7 +30,7 @@ def cube(output_format="gpd"):
         dict or list: GeoJSON FeatureCollection, list of S2 tokens, or file path depending on output_format
     """
     bbox = [-180, -90, 180, 90]
-    gdf = s2_grid(0, bbox)
+    gdf = s2_gen(0, bbox)
     output_name = "cube"
     return convert_to_output_format(gdf, output_format, output_name)
 

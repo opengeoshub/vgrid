@@ -24,7 +24,7 @@ from vgrid.utils.geometry import (
     footprint_gdf_from_raster,
     nearest_neighbour_from_grid,
 )
-from vgrid.generator.georefgrid import georef_grid
+from vgrid.generator.georefgen import georef_gen
 from vgrid.stats.georefstats import georef_metrics
 from vgrid.utils.constants import (
     DGGS_TYPES,
@@ -99,7 +99,7 @@ def _raster2georef_nearest_neighbour(
 ) -> gpd.GeoDataFrame:
     footprint = footprint_gdf_from_raster(raster_path)
     bbox = list(footprint.total_bounds)
-    grid_gdf = georef_grid(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
+    grid_gdf = georef_gen(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
     return apply_bin_cell_metrics(
         nearest_neighbour_from_grid(raster_path, grid_gdf, verbose=verbose),
         cell_metrics,

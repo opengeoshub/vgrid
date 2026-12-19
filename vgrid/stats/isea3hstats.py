@@ -17,7 +17,7 @@ from vgrid.utils.constants import (
     VMAX_HEX,
     VCENTER_HEX,
 )
-from vgrid.generator.isea3hgrid import isea3hgrid
+from vgrid.generator.isea3hgen import isea3hgen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -165,7 +165,7 @@ def isea3hinspect(resolution: int, fix_antimeridian: None = None, verbose=True):
     """
     # Allow running on all platforms
 
-    isea3h_gdf = isea3hgrid(
+    isea3h_gdf = isea3hgen(
         resolution,
         output_format="gpd",
         fix_antimeridian=fix_antimeridian,

@@ -55,9 +55,9 @@ def olc_bin(
     # Generate OLC grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "olc"
-    from vgrid.generator.olcgrid import olc_grid_within_bbox
+    from vgrid.generator.olcgen import olc_gen_within_bbox
 
-    grid_gdf = olc_grid_within_bbox(
+    grid_gdf = olc_gen_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

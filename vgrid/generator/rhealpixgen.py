@@ -4,10 +4,10 @@ rHEALPix Grid Generator Module
 Generates rHEALPix DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical equal-area grid system.
 
 Key Functions:
-- rhealpix_grid(): Main grid generation function for whole world
-- rhealpix_grid_within_bbox(): Grid generation within bounding box
-- rhealpixgrid(): User-facing function with multiple output formats
-- rhealpixgrid_cli(): Command-line interface for grid generation
+- rhealpix_gen(): Main grid generation function for whole world
+- rhealpix_gen_within_bbox(): Grid generation within bounding box
+- rhealpixgen(): User-facing function with multiple output formats
+- rhealpixgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -56,7 +56,7 @@ def _rhealpix_row_from_cell_id(
     )
 
 
-def rhealpix_grid(
+def rhealpix_gen(
     resolution,
     compact=False,
     cell_metrics=False,
@@ -87,7 +87,7 @@ def rhealpix_grid(
     return gpd.GeoDataFrame(rhealpix_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def rhealpix_grid_within_bbox(
+def rhealpix_gen_within_bbox(
     resolution,
     bbox,
     compact=False,
@@ -170,7 +170,7 @@ def rhealpix_grid_within_bbox(
     return gpd.GeoDataFrame(rhealpix_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def rhealpix_grid_ids(resolution, compact=False, verbose=True, N_side=3):
+def rhealpix_gen_ids(resolution, compact=False, verbose=True, N_side=3):
     """
     Return a list of rHEALPix cell IDs for the whole world at a given resolution.
     """
@@ -182,13 +182,13 @@ def rhealpix_grid_ids(resolution, compact=False, verbose=True, N_side=3):
     return cell_ids
 
 
-def rhealpix_grid_within_bbox_ids(
+def rhealpix_gen_within_bbox_ids(
     resolution, bbox, compact=False, verbose=True, N_side=3
 ):
     """
     Return a list of rHEALPix cell IDs intersecting the given bounding box at a given resolution.
     """
-    gdf = rhealpix_grid_within_bbox(
+    gdf = rhealpix_gen_within_bbox(
         resolution, bbox, compact=compact, verbose=verbose, N_side=N_side
     )
     if gdf.empty:
@@ -196,7 +196,7 @@ def rhealpix_grid_within_bbox_ids(
     return gdf["rhealpix"].tolist()
 
 
-def rhealpixgrid(
+def rhealpixgen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -226,7 +226,7 @@ def rhealpixgrid(
             raise ValueError(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = rhealpix_grid(
+        gdf = rhealpix_gen(
             resolution,
             compact=compact,
             cell_metrics=cell_metrics,
@@ -234,7 +234,7 @@ def rhealpixgrid(
             N_side=N_side,
         )
     else:
-        gdf = rhealpix_grid_within_bbox(
+        gdf = rhealpix_gen_within_bbox(
             resolution,
             bbox,
             compact=compact,
@@ -246,7 +246,7 @@ def rhealpixgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def rhealpixgrid_cli():
+def rhealpixgen_cli():
     """CLI interface for generating rHEALPix grid."""
     parser = argparse.ArgumentParser(description="Generate rHEALPix DGGS.")
     parser.add_argument(
@@ -287,7 +287,7 @@ def rhealpixgrid_cli():
     bbox = args.bbox if args.bbox else [-180, -90, 180, 90]
     output_format = args.output_format
     try:
-        result = rhealpixgrid(
+        result = rhealpixgen(
             resolution,
             bbox,
             output_format,
@@ -304,4 +304,4 @@ def rhealpixgrid_cli():
 
 
 if __name__ == "__main__":
-    rhealpixgrid_cli()
+    rhealpixgen_cli()

@@ -4,10 +4,10 @@ EASE Grid Generator Module
 Generates EASE (Equal-Area Scalable Earth) DGGS grids for specified resolutions with automatic cell generation and validation using equal-area projection system.
 
 Key Functions:
-- ease_grid(): Main grid generation function for whole world
-- ease_grid_within_bbox(): Grid generation within bounding box
-- easegrid(): User-facing function with multiple output formats
-- easegrid_cli(): Command-line interface for grid generation
+- ease_gen(): Main grid generation function for whole world
+- ease_gen_within_bbox(): Grid generation within bounding box
+- easegen(): User-facing function with multiple output formats
+- easegen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -91,7 +91,7 @@ def _ease_row_from_id(cell_id, cell_metrics=False):
     )
 
 
-def ease_grid_ids(resolution, compact=False, verbose=True):
+def ease_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of EASE-DGGS cell IDs for the whole world at a given resolution.
 
@@ -108,7 +108,7 @@ def ease_grid_ids(resolution, compact=False, verbose=True):
     return cell_ids
 
 
-def ease_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def ease_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of EASE-DGGS cell IDs that intersect a bounding box.
 
@@ -127,9 +127,9 @@ def ease_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     return cells
 
 
-def ease_grid(resolution, compact=False, cell_metrics=False, verbose=True):
+def ease_gen(resolution, compact=False, cell_metrics=False, verbose=True):
     resolution = validate_ease_resolution(resolution)
-    cell_ids = ease_grid_ids(resolution, compact=compact, verbose=verbose)
+    cell_ids = ease_gen_ids(resolution, compact=compact, verbose=verbose)
     ease_rows = []
     for cell_id in tqdm(
         cell_ids,
@@ -142,11 +142,11 @@ def ease_grid(resolution, compact=False, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(ease_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def ease_grid_within_bbox(
+def ease_gen_within_bbox(
     resolution, bbox, compact=False, cell_metrics=False, verbose=True
 ):
     resolution = validate_ease_resolution(resolution)
-    cell_ids = ease_grid_within_bbox_ids(
+    cell_ids = ease_gen_within_bbox_ids(
         resolution, bbox, compact=compact, verbose=verbose
     )
     ease_rows = []
@@ -157,7 +157,7 @@ def ease_grid_within_bbox(
     return gpd.GeoDataFrame(ease_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def easegrid(
+def easegen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -175,11 +175,11 @@ def easegrid(
             raise ValueError(
                 f"Resolution {resolution} will generate {total_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = ease_grid(
+        gdf = ease_gen(
             resolution, compact=compact, cell_metrics=cell_metrics, verbose=verbose
         )
     else:
-        gdf = ease_grid_within_bbox(
+        gdf = ease_gen_within_bbox(
             resolution,
             bbox,
             compact=compact,
@@ -190,7 +190,7 @@ def easegrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def easegrid_cli():
+def easegen_cli():
     parser = argparse.ArgumentParser(description="Generate EASE-DGGS DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="resolution [0..6]"
@@ -232,7 +232,7 @@ def easegrid_cli():
         else [min_longitude, min_lattitude, max_longitude, max_latitude]
     )
     try:
-        result = easegrid(
+        result = easegen(
             resolution,
             bbox,
             args.output_format,
@@ -248,4 +248,4 @@ def easegrid_cli():
 
 
 if __name__ == "__main__":
-    easegrid_cli()
+    easegen_cli()

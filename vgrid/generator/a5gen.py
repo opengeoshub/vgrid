@@ -4,24 +4,23 @@ A5 Grid Generator Module
 Generates A5 (Adaptive 5) DGGS grids for specified resolutions and bounding boxes with automatic cell generation and validation.
 
 Key Functions:
-- a5_grid(): Main grid generation function with bounding box support
-- a5_grid_ids(): Same coverage as a5_grid, returns cell IDs only (hex strings)
-- a5grid(): User-facing function with multiple output formats
-- a5grid_cli(): Command-line interface for grid generation
+- a5_gen(): Main grid generation function with bounding box support
+- a5_gen_ids(): Same coverage as a5_gen, returns cell IDs only (hex strings)
+- a5gen(): User-facing function with multiple output formats
+- a5gen_cli(): Command-line interface for grid generation
 """
 
 import argparse
 import json
-from collections import deque
 
 import geopandas as gpd
 from tqdm import tqdm
-from shapely.geometry import box
 import a5
 from a5.core.cell_info import get_num_cells
 from vgrid.utils.constants import MAX_CELLS, OUTPUT_FORMATS, STRUCTURED_FORMATS
 from vgrid.utils.geometry import dggs_cell_row
 from vgrid.utils.io import (
+    FULL_WORLD_BBOX,
     validate_a5_resolution,
     validate_bbox,
     convert_to_output_format,
@@ -45,7 +44,54 @@ def _a5_compact_cell_ids(cell_ids, verbose=True):
     return [a5.hex_to_u64(cell_id) for cell_id in compacted]
 
 
-def a5_grid(
+def _a5_bbox_ring(min_lon, min_lat, max_lon, max_lat):
+    return [
+        (min_lon, min_lat),
+        (max_lon, min_lat),
+        (max_lon, max_lat),
+        (min_lon, max_lat),
+    ]
+
+
+def _a5_cell_hexes(resolution, bbox, compact=False, verbose=True):
+    """Cell IDs covering ``bbox`` at ``resolution``.
+
+    A partial bbox uses ``a5.polygon_to_cells`` with overlapping containment.
+    That call returns a compacted cover, which ``a5.uncompact`` expands when
+    ``compact`` is false. A full-world extent uses ``a5.cell_to_children``
+    because a single lon/lat ring does not cover the sphere.
+    """
+    full_world = bbox is None or list(bbox) == list(FULL_WORLD_BBOX)
+    if full_world:
+        cell_ids = list(a5.cell_to_children(a5.WORLD_CELL, resolution))
+        native_compact = False
+    else:
+        min_lon, min_lat, max_lon, max_lat = validate_bbox(bbox)
+        covered = a5.polygon_to_cells(
+            _a5_bbox_ring(min_lon, min_lat, max_lon, max_lat),
+            resolution,
+            {"containment": "overlapping"},
+        )
+        if compact:
+            cell_ids = covered
+            native_compact = True
+        else:
+            cell_ids = a5.uncompact(covered)
+            native_compact = False
+
+    hexes = []
+    for cell_id in cell_ids:
+        if a5.is_compaction_marker(cell_id):
+            continue
+        if a5.get_resolution(cell_id) < 0:
+            continue
+        hexes.append(a5.u64_to_hex(cell_id))
+    if compact and not native_compact:
+        hexes = _a5_compact_cell_ids(hexes, verbose=verbose)
+    return hexes
+
+
+def a5_gen(
     resolution,
     bbox,
     options=None,
@@ -54,7 +100,6 @@ def a5_grid(
     cell_metrics=False,
     verbose=True,
 ):
-    resolution = validate_a5_resolution(resolution)
     """
     Generate an A5 DGGS grid for a given resolution and bounding box.
 
@@ -67,67 +112,19 @@ def a5_grid(
     Returns:
         GeoDataFrame: A5 grid cells within the bounding box
     """
-    if bbox is None:
-        min_lon, min_lat, max_lon, max_lat = -180, -90, 180, 90
-    else:
-        min_lon, min_lat, max_lon, max_lat = validate_bbox(bbox)
-
-    bbox_polygon = box(min_lon, min_lat, max_lon, max_lat)
-    bbox_center_lon = bbox_polygon.centroid.x
-    bbox_center_lat = bbox_polygon.centroid.y
-    seed_cell_id = a5.lonlat_to_cell((bbox_center_lon, bbox_center_lat), resolution)
-    seed_cell_polygon = a52geo_u64(
-        seed_cell_id, options=options, split_antimeridian=split_antimeridian
+    resolution = validate_a5_resolution(resolution)
+    cell_hexes = _a5_cell_hexes(
+        resolution, bbox, compact=compact, verbose=verbose
     )
-    if seed_cell_polygon.contains(bbox_polygon):
-        cell_resolution = a5.get_resolution(seed_cell_id)
-        num_edges = 5
-        if cell_resolution == 1:
-            num_edges = 3
-        row = dggs_cell_row(
-            "a5",
-            a5.u64_to_hex(seed_cell_id),
-            cell_resolution,
-            seed_cell_polygon,
-            num_edges,
-            cell_metrics=cell_metrics,
-        )
-        return gpd.GeoDataFrame([row], geometry="geometry", crs="EPSG:4326")
-
-    intersecting_cells = {}
-    covered_cells = set()
-    queue = deque([seed_cell_id])
-
-    while queue:
-        current_cell_id = queue.popleft()
-        if current_cell_id in covered_cells:
-            continue
-        covered_cells.add(current_cell_id)
-
-        cell_polygon = a52geo_u64(
-            current_cell_id, options=options, split_antimeridian=split_antimeridian
-        )
-
-        if cell_polygon.intersects(bbox_polygon):
-            intersecting_cells[current_cell_id] = cell_polygon
-            neighbors = a5.uncompact(a5.grid_disk_vertex(current_cell_id, 1))
-            for neighbor_id in neighbors:
-                if neighbor_id not in covered_cells:
-                    queue.append(neighbor_id)
-
-    cell_ids = list(intersecting_cells.keys())
-    if compact:
-        cell_ids = _a5_compact_cell_ids(cell_ids, verbose=verbose)
 
     a5_rows = []
-    for cell_id in tqdm(
-        cell_ids, desc="Generating A5 cells", unit=" cells", disable=not verbose
+    for cell_hex in tqdm(
+        cell_hexes, desc="Generating A5 cells", unit=" cells", disable=not verbose
     ):
-        cell_polygon = intersecting_cells.get(cell_id)
-        if cell_polygon is None or cell_polygon.is_empty:
-            cell_polygon = a52geo_u64(
-                cell_id, options=options, split_antimeridian=split_antimeridian
-            )
+        cell_id = a5.hex_to_u64(cell_hex)
+        cell_polygon = a52geo_u64(
+            cell_id, options=options, split_antimeridian=split_antimeridian
+        )
         if cell_polygon is None or cell_polygon.is_empty:
             continue
         cell_resolution = a5.get_resolution(cell_id)
@@ -138,7 +135,7 @@ def a5_grid(
             num_edges = 3
         row = dggs_cell_row(
             "a5",
-            a5.u64_to_hex(cell_id),
+            cell_hex,
             cell_resolution,
             cell_polygon,
             num_edges,
@@ -149,7 +146,7 @@ def a5_grid(
     return gpd.GeoDataFrame(a5_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def a5_grid_ids(
+def a5_gen_ids(
     resolution,
     bbox=None,
     options=None,
@@ -158,70 +155,23 @@ def a5_grid_ids(
     verbose=True,
 ):
     """
-    Return A5 cell IDs (hex strings) for the same cells as `a5_grid`.
-
-    Uses the centroid-seed BFS from `a5_grid`: expand neighbors until no cell
-    intersecting the bbox remains to discover.
+    Return A5 cell IDs (hex strings) for the same cells as `a5_gen`.
 
     Args:
         resolution (int): A5 resolution [0..30]
         bbox (list, optional): [min_lon, min_lat, max_lon, max_lat]. Defaults to world.
-        options (dict, optional): Options for a52geo_u64.
-        split_antimeridian (bool, optional): Passed to a52geo_u64.
+        options (dict, optional): Unused. Geometry options apply in ``a5_gen``.
+        split_antimeridian (bool, optional): Unused. Applied when building polygons.
         compact (bool, optional): Enable A5 compact mode to reduce cell count.
 
     Returns:
-        list[str]: A5 cell IDs in hex form, in discovery order. Does not enforce MAX_CELLS.
+        list[str]: A5 cell IDs in hex form. Does not enforce MAX_CELLS.
     """
     resolution = validate_a5_resolution(resolution)
-    if bbox is None:
-        min_lon, min_lat, max_lon, max_lat = -180, -90, 180, 90
-    else:
-        min_lon, min_lat, max_lon, max_lat = validate_bbox(bbox)
-
-    bbox_polygon = box(min_lon, min_lat, max_lon, max_lat)
-    bbox_center_lon = bbox_polygon.centroid.x
-    bbox_center_lat = bbox_polygon.centroid.y
-
-    seed_cell_id = a5.lonlat_to_cell((bbox_center_lon, bbox_center_lat), resolution)
-    seed_cell_polygon = a52geo_u64(
-        seed_cell_id, options=options, split_antimeridian=split_antimeridian
-    )
-    if seed_cell_polygon.contains(bbox_polygon):
-        return [a5.u64_to_hex(seed_cell_id)]
-
-    intersecting_cells = {}
-    covered_cells = set()
-    queue = deque([seed_cell_id])
-
-    while queue:
-        current_cell_id = queue.popleft()
-        if current_cell_id in covered_cells:
-            continue
-        covered_cells.add(current_cell_id)
-
-        cell_polygon = a52geo_u64(
-            current_cell_id, options=options, split_antimeridian=split_antimeridian
-        )
-
-        if cell_polygon.intersects(bbox_polygon):
-            intersecting_cells[current_cell_id] = cell_polygon
-            neighbors = a5.uncompact(a5.grid_disk_vertex(current_cell_id, 1))
-            for neighbor_id in neighbors:
-                if neighbor_id not in covered_cells:
-                    queue.append(neighbor_id)
-
-    cell_ids = list(intersecting_cells.keys())
-    if compact:
-        cell_ids = _a5_compact_cell_ids(cell_ids, verbose=verbose)
-    return [
-        a5.u64_to_hex(cell_id)
-        for cell_id in cell_ids
-        if a5.get_resolution(cell_id) >= 0
-    ]
+    return _a5_cell_hexes(resolution, bbox, compact=compact, verbose=verbose)
 
 
-def a5grid(
+def a5gen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -252,7 +202,7 @@ def a5grid(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
 
-    a5_gdf = a5_grid(
+    a5_gdf = a5_gen(
         resolution,
         bbox,
         options=options,
@@ -266,7 +216,7 @@ def a5grid(
     return convert_to_output_format(a5_gdf, output_format, output_name)
 
 
-def a5grid_cli():
+def a5gen_cli():
     """CLI interface for generating A5 DGGS."""
     parser = argparse.ArgumentParser(description="Generate A5 DGGS.")
     parser.add_argument(
@@ -328,7 +278,7 @@ def a5grid_cli():
             return
 
     try:
-        result = a5grid(
+        result = a5gen(
             resolution=args.resolution,
             bbox=args.bbox,
             output_format=args.output_format,
@@ -346,4 +296,4 @@ def a5grid_cli():
 
 
 if __name__ == "__main__":
-    a5grid_cli()
+    a5gen_cli()

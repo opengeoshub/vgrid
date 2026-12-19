@@ -8,7 +8,7 @@ import numpy as np
 import argparse
 import geopandas as gpd
 from vgrid.utils.constants import AUTHALIC_AREA, VMIN_QUAD, VMAX_QUAD, VCENTER_QUAD
-from vgrid.generator.olcgrid import olcgrid
+from vgrid.generator.olcgen import olcgen
 from vgrid.utils.geometry import (
     check_crossing_geom,
     characteristic_length_scale,
@@ -159,7 +159,7 @@ def olcinspect(resolution: int, verbose=True):
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    olc_gdf = olcgrid(
+    olc_gdf = olcgen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     olc_gdf["crossed"] = olc_gdf["geometry"].apply(check_crossing_geom)

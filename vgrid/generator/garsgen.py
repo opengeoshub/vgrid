@@ -4,10 +4,10 @@ GARS Grid Generator Module
 Generates GARS (Global Area Reference System) DGGS grids for specified resolutions with automatic cell generation and validation using military grid reference system.
 
 Key Functions:
-- gars_grid(): Main grid generation function for whole world
+- gars_gen(): Main grid generation function for whole world
 - gars_grid_within_bbox(): Grid generation within bounding box
-- garsgrid(): User-facing function with multiple output formats
-- garsgrid_cli(): Command-line interface for grid generation
+- garsgen(): User-facing function with multiple output formats
+- garsgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -28,7 +28,7 @@ from vgrid.utils.constants import GARS_RESOLUTION_MINUTES
 from vgrid.utils.io import validate_bbox
 
 
-def gars_grid(resolution, bbox=None, cell_metrics=False, verbose=True):
+def gars_gen(resolution, bbox=None, cell_metrics=False, verbose=True):
     resolution = validate_gars_resolution(resolution)
     # Default to the whole world if no bounding box is provided
     if bbox is None:
@@ -76,7 +76,7 @@ def gars_grid(resolution, bbox=None, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(gars_records, geometry="geometry", crs="EPSG:4326")
 
 
-def gars_grid_ids(resolution, bbox=None, verbose=True):
+def gars_gen_ids(resolution, bbox=None, verbose=True):
     """
     Return a list of GARS IDs for the whole world at the given resolution.
     """
@@ -108,7 +108,7 @@ def gars_grid_ids(resolution, bbox=None, verbose=True):
     return ids
 
 
-def garsgrid(
+def garsgen(
     resolution, bbox=None, output_format="gpd", cell_metrics=False, verbose=True
 ):
     """
@@ -129,14 +129,14 @@ def garsgrid(
             raise ValueError(
                 f"Resolution level {resolution} ({resolution_minutes} minutes) will generate {total_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = gars_grid(resolution, cell_metrics=cell_metrics, verbose=verbose)
+        gdf = gars_gen(resolution, cell_metrics=cell_metrics, verbose=verbose)
     else:
-        gdf = gars_grid(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
+        gdf = gars_gen(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
     output_name = f"gars_grid_{resolution}"
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def garsgrid_cli():
+def garsgen_cli():
     parser = argparse.ArgumentParser(description="Generate GARS DGGS")
     parser.add_argument(
         "-r",
@@ -173,7 +173,7 @@ def garsgrid_cli():
     resolution = args.resolution
     bbox = args.bbox if args.bbox else [-180, -90, 180, 90]
     try:
-        result = garsgrid(
+        result = garsgen(
             resolution,
             bbox,
             args.output_format,
@@ -188,4 +188,4 @@ def garsgrid_cli():
 
 
 if __name__ == "__main__":
-    garsgrid_cli()
+    garsgen_cli()

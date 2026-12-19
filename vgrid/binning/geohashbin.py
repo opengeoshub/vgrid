@@ -13,7 +13,7 @@ import argparse
 import os
 import geopandas as gpd
 from vgrid.utils.geometry import apply_bin_cell_metrics
-from vgrid.generator.geohashgrid import geohash_grid_within_bbox
+from vgrid.generator.geohashgen import geohash_gen_within_bbox
 from vgrid.utils.io import (
     process_input_data_bin,
     convert_to_output_format,
@@ -64,7 +64,7 @@ def geohash_bin(
     # 2) Generate Geohash grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds  # lon/lat order
     id_col = "geohash"
-    grid_gdf = geohash_grid_within_bbox(
+    grid_gdf = geohash_gen_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

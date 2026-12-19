@@ -14,7 +14,7 @@ import argparse
 import json
 import geopandas as gpd
 from vgrid.utils.geometry import apply_bin_cell_metrics
-from vgrid.generator.a5grid import a5_grid
+from vgrid.generator.a5gen import a5_gen
 from vgrid.utils.io import (
     process_input_data_bin,
     convert_to_output_format,
@@ -71,7 +71,7 @@ def a5_bin(
     # 2) Generate A5 grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds  # lon/lat order
     id_col = "a5"
-    grid_gdf = a5_grid(
+    grid_gdf = a5_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         options=options,
@@ -99,7 +99,7 @@ def a5_bin(
     )
     grouped = grouped.reset_index()
 
-    # 5) Join stats back to grid (keep per-cell metrics from a5_grid / geodesic_dggs_metrics)
+    # 5) Join stats back to grid (keep per-cell metrics from a5_gen / geodesic_dggs_metrics)
     out = grid_gdf.merge(grouped, on=id_col, how="inner")
     if "resolution" not in out.columns:
         out["resolution"] = resolution

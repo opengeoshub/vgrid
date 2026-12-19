@@ -20,7 +20,7 @@ from tqdm import tqdm
 from shapely.geometry import MultiPoint
 import geopandas as gpd
 from vgrid.dggs import olc
-from vgrid.generator.olcgrid import olc_grid, olc_refine_cell
+from vgrid.generator.olcgen import olc_gen, olc_refine_cell
 from vgrid.utils.geometry import (
     check_predicate,
     shortest_point_distance,
@@ -156,7 +156,7 @@ def polyline2olc(
 
     for polyline in polylines:
         base_resolution = 2
-        base_cells = olc_grid(base_resolution, cell_metrics=cell_metrics, verbose=False)
+        base_cells = olc_gen(base_resolution, cell_metrics=cell_metrics, verbose=False)
         seed_cells = []
         for idx, base_cell in base_cells.iterrows():
             base_cell_poly = base_cell["geometry"]
@@ -255,7 +255,7 @@ def polygon2olc(
 
     for polygon in polygons:
         base_resolution = 2
-        base_cells = olc_grid(base_resolution, cell_metrics=cell_metrics, verbose=False)
+        base_cells = olc_gen(base_resolution, cell_metrics=cell_metrics, verbose=False)
         seed_cells = []
         for idx, base_cell in base_cells.iterrows():
             base_cell_poly = base_cell["geometry"]

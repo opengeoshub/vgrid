@@ -4,10 +4,10 @@ OLC Grid Generator Module
 Generates OLC (Open Location Code) DGGS grids for specified resolutions with automatic cell generation and validation using human-readable location codes.
 
 Key Functions:
-- olc_grid(): Main grid generation function for whole world
-- olc_grid_within_bbox(): Grid generation within bounding box
-- olcgrid(): User-facing function with multiple output formats
-- olcgrid_cli(): Command-line interface for grid generation
+- olc_gen(): Main grid generation function for whole world
+- olc_gen_within_bbox(): Grid generation within bounding box
+- olcgen(): User-facing function with multiple output formats
+- olcgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -41,7 +41,7 @@ def _olc_gdf_from_ids(olc_ids, cell_metrics=False):
     return gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:4326")
 
 
-def olc_grid(resolution, compact=False, cell_metrics=False, verbose=True):
+def olc_gen(resolution, compact=False, cell_metrics=False, verbose=True):
     resolution = validate_olc_resolution(resolution)
     """
     Generate a global grid of Open Location Codes (Plus Codes) at the specified precision
@@ -104,7 +104,7 @@ def olc_grid(resolution, compact=False, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(olc_records, geometry="geometry", crs="EPSG:4326")
 
 
-def olc_grid_within_bbox(
+def olc_gen_within_bbox(
     resolution, bbox, compact=False, cell_metrics=False, verbose=True
 ):
     """
@@ -113,7 +113,7 @@ def olc_grid_within_bbox(
     resolution = validate_olc_resolution(resolution)
     bbox = validate_bbox(bbox)
     if is_full_world_bbox(bbox):
-        return olc_grid(
+        return olc_gen(
             resolution, compact=compact, cell_metrics=cell_metrics, verbose=verbose
         )
 
@@ -121,7 +121,7 @@ def olc_grid_within_bbox(
 
     # Step 1: Generate base cells at the lowest resolution (e.g., resolution 2)
     base_resolution = 2
-    base_gdf = olc_grid(base_resolution, cell_metrics=cell_metrics, verbose=False)
+    base_gdf = olc_gen(base_resolution, cell_metrics=cell_metrics, verbose=False)
 
     # Step 2: Identify seed cells that intersect with the bounding box
     seed_cells = []
@@ -227,7 +227,7 @@ def olc_refine_cell(
     return olc_records
 
 
-def olc_grid_ids(resolution, compact=False, verbose=True):
+def olc_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of OLC (Plus Code) IDs for the whole world at the given resolution.
     """
@@ -264,22 +264,22 @@ def olc_grid_ids(resolution, compact=False, verbose=True):
     return ids
 
 
-def olc_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def olc_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of OLC (Plus Code) IDs within a bounding box at the given resolution.
     """
     resolution = validate_olc_resolution(resolution)
     bbox = validate_bbox(bbox)
     if is_full_world_bbox(bbox):
-        return olc_grid_ids(resolution, compact=compact, verbose=verbose)
+        return olc_gen_ids(resolution, compact=compact, verbose=verbose)
 
-    gdf = olc_grid_within_bbox(resolution, bbox, compact=compact, verbose=verbose)
+    gdf = olc_gen_within_bbox(resolution, bbox, compact=compact, verbose=verbose)
     if gdf is None or gdf.empty:
         return []
     return list(gdf["olc"].drop_duplicates())
 
 
-def olcgrid(
+def olcgen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -301,11 +301,11 @@ def olcgrid(
     """
     if bbox is None:
         bbox = [-180, -90, 180, 90]
-        gdf = olc_grid(
+        gdf = olc_gen(
             resolution, compact=compact, cell_metrics=cell_metrics, verbose=verbose
         )
     else:
-        gdf = olc_grid_within_bbox(
+        gdf = olc_gen_within_bbox(
             resolution,
             bbox,
             compact=compact,
@@ -317,7 +317,7 @@ def olcgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def olcgrid_cli():
+def olcgen_cli():
     parser = argparse.ArgumentParser(description="Generate OLC DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="Resolution [2..15]"
@@ -356,7 +356,7 @@ def olcgrid_cli():
     bbox = args.bbox if args.bbox else [-180, -90, 180, 90]
 
     try:
-        result = olcgrid(
+        result = olcgen(
             resolution,
             bbox,
             args.output_format,
@@ -372,4 +372,4 @@ def olcgrid_cli():
 
 
 if __name__ == "__main__":
-    olcgrid_cli()
+    olcgen_cli()

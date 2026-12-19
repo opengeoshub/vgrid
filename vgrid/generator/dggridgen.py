@@ -4,7 +4,7 @@ DGGRID Grid Generator Module
 Generates DGGRID grids for multiple grid types with automatic cell generation and validation using the DGGRID library.
 
 Key Functions:
-- generate_grid(): Core grid generation function with DGGRID instance
+- generate_gen(): Core grid generation function with DGGRID instance
 - dggridgen(): User-facing function with multiple output formats
 - dggridgen_cli(): Command-line interface for grid generation
 """
@@ -41,7 +41,7 @@ def _ensure_active_geometry(gdf):
     return gdf
 
 
-def generate_grid(
+def generate_gen(
     dggrid_instance,
     dggs_type,
     resolution,
@@ -188,7 +188,7 @@ def dggridgen(
     Returns:
         Delegated to convert_to_output_format
     """
-    gdf = generate_grid(
+    gdf = generate_gen(
         dggrid_instance,
         dggs_type,
         resolution,

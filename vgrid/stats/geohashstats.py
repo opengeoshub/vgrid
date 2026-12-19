@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.geohashgrid import geohashgrid
+from vgrid.generator.geohashgen import geohashgen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -157,7 +157,7 @@ def geohashinspect(resolution: int, verbose=True):
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    geohash_gdf = geohashgrid(
+    geohash_gdf = geohashgen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     geohash_gdf["crossed"] = geohash_gdf["geometry"].apply(check_crossing_geom)

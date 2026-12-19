@@ -41,7 +41,7 @@ def dggalgen(
     Generate a DGGAL grid using the dggal library directly.
 
     When output_format is provided, save to the current folder using a predefined
-    name (e.g., "<dggs_type>_grid_<resolution>.*"), mirroring h3grid behavior.
+    name (e.g., "<dggs_type>_grid_<resolution>.*"), mirroring h3gen behavior.
     Returns either a GeoDataFrame, a path/string, a dict, or a list depending on output_format.
 
     Parameters

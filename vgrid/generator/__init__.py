@@ -6,63 +6,63 @@ for various coordinate systems and geographic areas.
 """
 
 # Main grid generation functions
-from .h3grid import h3grid, h3grid_cli
-from .s2grid import s2grid, s2grid_cli
-from .a5grid import a5grid, a5grid_cli
-from .rhealpixgrid import rhealpixgrid, rhealpixgrid_cli
-from .isea4tgrid import isea4tgrid, isea4tgrid_cli
-from .isea3hgrid import isea3hgrid, isea3hgrid_cli
-from .easegrid import easegrid, easegrid_cli
+from .h3gen import h3gen, h3gen_cli
+from .s2gen import s2gen, s2gen_cli
+from .a5gen import a5gen, a5gen_cli
+from .rhealpixgen import rhealpixgen, rhealpixgen_cli
+from .isea4tgen import isea4tgen, isea4tgen_cli
+from .isea3hgen import isea3hgen, isea3hgen_cli
+from .easegen import easegen, easegen_cli
 from .dggridgen import dggridgen, dggridgen_cli
 from .dggalgen import dggalgen, dggalgen_cli
-from .qtmgrid import qtmgrid, qtmgrid_cli
-from .olcgrid import olcgrid, olcgrid_cli
-from .geohashgrid import geohashgrid, geohashgrid_cli
-from .georefgrid import georefgrid, georefgrid_cli
-from .mgrsgrid import mgrsgrid, mgrsgrid_cli
-from .tilecodegrid import tilecodegrid, tilecodegrid_cli
-from .quadkeygrid import quadkeygrid, quadkeygrid_cli
-from .maidenheadgrid import maidenheadgrid, maidenheadgrid_cli
-from .garsgrid import garsgrid, garsgrid_cli
-from .digipingrid import digipingrid, digipingrid_cli
+from .qtmgen import qtmgen, qtmgen_cli
+from .olcgen import olcgen, olcgen_cli
+from .geohashgen import geohashgen, geohashgen_cli
+from .georefgen import georefgen, georefgen_cli
+from .mgrsgen import mgrsgen, mgrsgen_cli
+from .tilecodegen import tilecodegen, tilecodegen_cli
+from .quadkeygen import quadkeygen, quadkeygen_cli
+from .maidenheadgen import maidenheadgen, maidenheadgen_cli
+from .garsgen import garsgen, garsgen_cli
+from .digipingen import digipingen, digipingen_cli
 
 __all__ = [
-    "h3grid",
-    "h3grid_cli",
-    "s2grid",
-    "s2grid_cli",
-    "a5grid",
-    "a5grid_cli",
-    "rhealpixgrid",
-    "rhealpixgrid_cli",
-    "isea4tgrid",
-    "isea4tgrid_cli",
-    "isea3hgrid",
-    "isea3hgrid_cli",
-    "easegrid",
-    "easegrid_cli",
+    "h3gen",
+    "h3gen_cli",
+    "s2gen",
+    "s2gen_cli",
+    "a5gen",
+    "a5gen_cli",
+    "rhealpixgen",
+    "rhealpixgen_cli",
+    "isea4tgen",
+    "isea4tgen_cli",
+    "isea3hgen",
+    "isea3hgen_cli",
+    "easegen",
+    "easegen_cli",
     "dggridgen",
     "dggridgen_cli",
     "dggalgen",
     "dggalgen_cli",
-    "qtmgrid",
-    "qtmgrid_cli",
-    "olcgrid",
-    "olcgrid_cli",
-    "geohashgrid",
-    "geohashgrid_cli",
-    "georefgrid",
-    "georefgrid_cli",
-    "mgrsgrid",
-    "mgrsgrid_cli",
-    "tilecodegrid",
-    "tilecodegrid_cli",
-    "quadkeygrid",
-    "quadkeygrid_cli",
-    "maidenheadgrid",
-    "maidenheadgrid_cli",
-    "garsgrid",
-    "garsgrid_cli",
-    "digipingrid",
-    "digipingrid_cli",
+    "qtmgen",
+    "qtmgen_cli",
+    "olcgen",
+    "olcgen_cli",
+    "geohashgen",
+    "geohashgen_cli",
+    "georefgen",
+    "georefgen_cli",
+    "mgrsgen",
+    "mgrsgen_cli",
+    "tilecodegen",
+    "tilecodegen_cli",
+    "quadkeygen",
+    "quadkeygen_cli",
+    "maidenheadgen",
+    "maidenheadgen_cli",
+    "garsgen",
+    "garsgen_cli",
+    "digipingen",
+    "digipingen_cli",
 ]

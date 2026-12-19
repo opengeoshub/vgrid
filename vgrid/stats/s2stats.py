@@ -18,7 +18,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.s2grid import s2grid
+from vgrid.generator.s2gen import s2gen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -157,7 +157,7 @@ def s2inspect(resolution: int, fix_antimeridian=None, verbose=True):
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    s2_gdf = s2grid(
+    s2_gdf = s2gen(
         resolution,
         output_format="gpd",
         fix_antimeridian=fix_antimeridian,

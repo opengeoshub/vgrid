@@ -19,7 +19,7 @@ from vgrid.utils.io import (
     aggregate_joined,
     validate_agg,
 )
-from vgrid.generator.h3grid import h3_grid_within_bbox
+from vgrid.generator.h3gen import h3_gen_within_bbox
 from vgrid.utils.constants import (
     AGG_OPTIONS,
     OUTPUT_FORMATS,
@@ -64,7 +64,7 @@ def h3_bin(
     # Generate H3 grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "h3"
-    grid_gdf = h3_grid_within_bbox(
+    grid_gdf = h3_gen_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         fix_antimeridian=fix_antimeridian,

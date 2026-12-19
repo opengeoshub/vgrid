@@ -49,9 +49,9 @@ def tilecode_bin(
     # Generate Tilecode grid covering the points' bbox
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "tilecode"
-    from vgrid.generator.tilecodegrid import tilecode_grid
+    from vgrid.generator.tilecodegen import tilecode_gen
 
-    grid_gdf = tilecode_grid(
+    grid_gdf = tilecode_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

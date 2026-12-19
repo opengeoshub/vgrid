@@ -27,7 +27,7 @@ from vgrid.utils.constants import (
     AUTHALIC_AREA,
     FIX_ANTIMERIDIAN_CHOICES,
 )
-from vgrid.generator.h3grid import h3grid
+from vgrid.generator.h3gen import h3gen
 from vgrid.utils.io import add_verbose_argument
 
 min_res = DGGS_TYPES["h3"]["min_res"]
@@ -137,9 +137,9 @@ def h3stats(unit: str = "m"):
             - resolution: Resolution level (0-15)
             - number_of_cells: Number of cells at each resolution
             - avg_edge_len_{unit}: Average edge length in the given unit
-            - avg_area_{unit}2: Average cell area in the squared unit
-            - min_area_{unit}2: Minimum pentagon area
-            - max_area_{unit}2: Maximum hexagon area
+            - avg_cell_area_m2 or avg_cell_area_km2: Average cell area
+            - min_cell_area_m2 or min_cell_area_km2: Minimum pentagon area
+            - max_cell_area_m2 or max_cell_area_km2: Maximum hexagon area
             - max_min_ratio: Ratio of max hexagon area to min pentagon area
     """
     # normalize and validate unit
@@ -171,18 +171,19 @@ def h3stats(unit: str = "m"):
     # Create DataFrame
     # Build column labels with unit awareness (lower case)
     avg_edge_len = f"avg_edge_len_{unit}"
-    avg_area = f"avg_area_{unit}"
-    min_area = f"min_area_{unit}"
-    max_area = f"max_area_{unit}"
+    unit_area_label = {"m": "m2", "km": "km2"}[unit]
+    avg_cell_area = f"avg_cell_area_{unit_area_label}"
+    min_cell_area = f"min_cell_area_{unit_area_label}"
+    max_cell_area = f"max_cell_area_{unit_area_label}"
     cls_label = f"cls_{unit}"
     df = pd.DataFrame(
         {
             "resolution": resolutions,
             "number_of_cells": num_cells_list,
             avg_edge_len: avg_edge_lens,
-            avg_area: avg_areas,
-            min_area: min_areas,
-            max_area: max_areas,
+            avg_cell_area: avg_areas,
+            min_cell_area: min_areas,
+            max_cell_area: max_areas,
             "max_min_ratio": max_min_ratios,
             cls_label: cls_list,
         }
@@ -236,7 +237,7 @@ def h3inspect(resolution: int, fix_antimeridian: None = None, verbose=True):
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    h3_gdf = h3grid(
+    h3_gdf = h3gen(
         resolution,
         output_format="gpd",
         fix_antimeridian=fix_antimeridian,

@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.quadkeygrid import quadkeygrid
+from vgrid.generator.quadkeygen import quadkeygen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -157,7 +157,7 @@ def quadkeyinspect(resolution: int, verbose=True):
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    quadkey_gdf = quadkeygrid(
+    quadkey_gdf = quadkeygen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     quadkey_gdf["crossed"] = quadkey_gdf["geometry"].apply(check_crossing_geom)

@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.garsgrid import garsgrid
+from vgrid.generator.garsgen import garsgen
 from vgrid.utils.geometry import (
     check_crossing_geom,
     characteristic_length_scale,
@@ -162,7 +162,7 @@ def garsinspect(resolution: int, verbose=True):  # length unit is km, area unit 
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    gars_gdf = garsgrid(
+    gars_gdf = garsgen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     gars_gdf["crossed"] = gars_gdf["geometry"].apply(check_crossing_geom)

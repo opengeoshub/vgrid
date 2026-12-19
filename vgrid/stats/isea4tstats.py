@@ -17,7 +17,7 @@ from vgrid.utils.constants import (
     VMAX_TRI,
     VCENTER_TRI,
 )
-from vgrid.generator.isea4tgrid import isea4tgrid
+from vgrid.generator.isea4tgen import isea4tgen
 from vgrid.utils.io import add_verbose_argument, validate_isea4t_resolution
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -160,7 +160,7 @@ def isea4tinspect(resolution, fix_antimeridian: None = None, verbose=True):
     """
     # Allow running on all platforms
     resolution = validate_isea4t_resolution(resolution)
-    isea4t_gdf = isea4tgrid(
+    isea4t_gdf = isea4tgen(
         resolution,
         output_format="gpd",
         fix_antimeridian=fix_antimeridian,

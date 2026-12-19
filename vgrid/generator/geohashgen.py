@@ -4,10 +4,10 @@ Geohash Grid Generator Module
 Generates Geohash DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical geocoding system.
 
 Key Functions:
-- geohash_grid(): Main grid generation function for whole world
-- geohash_grid_within_bbox(): Grid generation within bounding box
-- geohashgrid(): User-facing function with multiple output formats
-- geohashgrid_cli(): Command-line interface for grid generation
+- geohash_gen(): Main grid generation function for whole world
+- geohash_gen_within_bbox(): Grid generation within bounding box
+- geohashgen(): User-facing function with multiple output formats
+- geohashgen_cli(): Command-line interface for grid generation
 
 Reference: https://geohash.softeng.co/uekkn, https://github.com/vinsci/geohash, https://www.movable-type.co.uk/scripts/geohash.html?geohash=dp3
 """
@@ -52,7 +52,7 @@ def expand_geohash(gh, target_length, geohashes):
         expand_geohash(gh + char, target_length, geohashes)
 
 
-def geohash_grid(resolution, compact=False, cell_metrics=False, verbose=True):
+def geohash_gen(resolution, compact=False, cell_metrics=False, verbose=True):
     """Generate GeoJSON for the entire world at the given geohash resolution."""
     resolution = validate_geohash_resolution(resolution)
     geohashes = set()
@@ -85,7 +85,7 @@ def expand_geohash_bbox(gh, target_length, geohashes, bbox_polygon):
         expand_geohash_bbox(gh + char, target_length, geohashes, bbox_polygon)
 
 
-def geohash_grid_within_bbox(
+def geohash_gen_within_bbox(
     resolution, bbox, compact=False, cell_metrics=False, verbose=True
 ):
     """Generate GeoJSON for geohashes within a bounding box at the given resolution."""
@@ -109,7 +109,7 @@ def geohash_grid_within_bbox(
     return gpd.GeoDataFrame(geohash_records, geometry="geometry", crs="EPSG:4326")
 
 
-def geohash_grid_ids(resolution, compact=False, verbose=True):
+def geohash_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of Geohash IDs for the whole world at the given resolution.
     """
@@ -123,7 +123,7 @@ def geohash_grid_ids(resolution, compact=False, verbose=True):
     return geohash_ids
 
 
-def geohash_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def geohash_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of Geohash IDs intersecting the given bounding box at the given resolution.
     """
@@ -142,7 +142,7 @@ def geohash_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     return geohash_ids
 
 
-def geohashgrid(
+def geohashgen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -169,11 +169,11 @@ def geohashgrid(
             raise ValueError(
                 f"Resolution {resolution} will generate {total_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = geohash_grid(
+        gdf = geohash_gen(
             resolution, compact=compact, cell_metrics=cell_metrics, verbose=verbose
         )
     else:
-        gdf = geohash_grid_within_bbox(
+        gdf = geohash_gen_within_bbox(
             resolution,
             bbox,
             compact=compact,
@@ -184,7 +184,7 @@ def geohashgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def geohashgrid_cli():
+def geohashgen_cli():
     parser = argparse.ArgumentParser(description="Generate Geohash DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="Resolution [1..10]"
@@ -220,7 +220,7 @@ def geohashgrid_cli():
 
     args = parser.parse_args()
     try:
-        result = geohashgrid(
+        result = geohashgen(
             args.resolution,
             args.bbox,
             args.output_format,
@@ -236,4 +236,4 @@ def geohashgrid_cli():
 
 
 if __name__ == "__main__":
-    geohashgrid_cli()
+    geohashgen_cli()
