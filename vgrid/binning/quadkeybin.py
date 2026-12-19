@@ -49,9 +49,9 @@ def quadkey_bin(
     # Generate Quadkey grid covering the points' bbox
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "quadkey"
-    from vgrid.generator.quadkeygrid import quadkey_grid
+    from vgrid.generator.quadkeygen import quadkey_gen
 
-    grid_gdf = quadkey_grid(
+    grid_gdf = quadkey_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

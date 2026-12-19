@@ -52,11 +52,17 @@ geod = Geod(ellps="WGS84")
 
 
 def dggridstats(
-    dggrid_instance, dggs_type: str, unit: str = "m"
+    dggrid_instance,
+    dggs_type: str,
+    mixed_aperture_level: int = 0,
+    unit: str = "m",
 ) -> pd.DataFrame:  # length unit is km, area unit is km2
     """length unit is m, area unit is m2
     Return a DataFrame of DGGRID stats per resolution.
 
+    mixed_aperture_level: number of aperture-4 resolutions before aperture 3
+          for mixed-aperture types ISEA43H and FULLER43H (DGGRID
+          ``dggs_num_aperture_4_res``). Defaults to 0.
     unit: 'km' or 'm' for length columns; area is squared unit.
           DGGRID native output is km^2 for area and km for CLS.
 
@@ -68,10 +74,18 @@ def dggridstats(
 
     if unit_norm not in {"m", "km"}:
         raise ValueError("unit must be one of {'m','km'}")
+    mixed_aperture_level = int(mixed_aperture_level)
+    if mixed_aperture_level < 0:
+        raise ValueError("mixed_aperture_level must be >= 0")
 
     max_res = int(DGGRID_TYPES[dggs_type]["max_res"])
 
-    dggrid_stats_table = dggrid_instance.grid_stats_table(dggs_type, max_res)
+    stats_kwargs = {}
+    if dggs_type in {"ISEA43H", "FULLER43H"}:
+        stats_kwargs["mixed_aperture_level"] = mixed_aperture_level
+    dggrid_stats_table = dggrid_instance.grid_stats_table(
+        dggs_type, max_res, **stats_kwargs
+    )
     # Characteristic Length Scale (CLS): the diameter of a spherical cap of the same area as a cell of the specified res
     if isinstance(dggrid_stats_table, pd.DataFrame):
         rename_map = {
@@ -125,6 +139,7 @@ def dggrid_metrics(
     dggrid_instance,
     dggs_type: str,
     resolution: int,
+    mixed_aperture_level: int = 0,
     unit: str = "m",
     grid_stats: pd.DataFrame | None = None,
 ):
@@ -135,6 +150,7 @@ def dggrid_metrics(
         dggrid_instance: DGGRID instance
         dggs_type: DGGRID DGGS type
         resolution: Resolution level
+        mixed_aperture_level: aperture-4 resolution count for ISEA43H and FULLER43H
         unit: ``'m'`` or ``'km'`` for length; area uses squared unit
         grid_stats: Optional precomputed table from :func:`dggridstats`
 
@@ -149,7 +165,12 @@ def dggrid_metrics(
         raise ValueError("unit must be one of {'m','km'}")
 
     if grid_stats is None:
-        grid_stats = dggridstats(dggrid_instance, dggs_type, unit=unit_norm)
+        grid_stats = dggridstats(
+            dggrid_instance,
+            dggs_type,
+            mixed_aperture_level=mixed_aperture_level,
+            unit=unit_norm,
+        )
 
     row = grid_stats[grid_stats["resolution"] == resolution]
     if row.empty:
@@ -185,6 +206,14 @@ def dggridstats_cli():
         "-dggs", "--dggs_type", dest="dggs_type", choices=DGGRID_TYPES.keys()
     )
     parser.add_argument(
+        "-mixed",
+        "--mixed_aperture_level",
+        dest="mixed_aperture_level",
+        type=int,
+        default=0,
+        help="Aperture-4 resolutions before aperture 3 for ISEA43H and FULLER43H",
+    )
+    parser.add_argument(
         "-unit", "--unit", dest="unit", choices=["m", "km"], default="m"
     )
     args = parser.parse_args()
@@ -193,7 +222,12 @@ def dggridstats_cli():
     unit = args.unit
 
     dggrid_instance = create_dggrid_instance()
-    result = dggridstats(dggrid_instance, dggs_type, unit)
+    result = dggridstats(
+        dggrid_instance,
+        dggs_type,
+        mixed_aperture_level=args.mixed_aperture_level,
+        unit=unit,
+    )
     if result is not None:
         print(result)
 

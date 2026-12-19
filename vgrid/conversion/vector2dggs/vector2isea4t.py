@@ -45,7 +45,7 @@ if platform.system() == "Windows":
     from vgrid.dggs.eaggr.enums.model import Model
     from vgrid.dggs.eaggr.enums.shape_string_format import ShapeStringFormat
     from vgrid.dggs.eaggr.shapes.lat_long_point import LatLongPoint
-    from vgrid.generator.isea4tgrid import get_isea4t_children_cells_within_bbox
+    from vgrid.generator.isea4tgen import get_isea4t_children_cells_within_bbox
     from vgrid.utils.constants import ISEA4T_RES_ACCURACY_DICT
     from vgrid.utils.geometry import dggs_cell_row
     from vgrid.conversion.dggscompact.isea4tcompact import isea4t_compact

@@ -4,10 +4,10 @@ ISEA3H Grid Generator Module
 Generates ISEA3H DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical hexagonal grid system.
 
 Key Functions:
-- isea3h_grid(): Main grid generation function for whole world
-- isea3h_grid_within_bbox(): Grid generation within bounding box
-- isea3hgrid(): User-facing function with multiple output formats
-- isea3hgrid_cli(): Command-line interface for grid generation
+- isea3h_gen(): Main grid generation function for whole world
+- isea3h_gen_within_bbox(): Grid generation within bounding box
+- isea3hgen(): User-facing function with multiple output formats
+- isea3hgen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -124,7 +124,7 @@ def _isea3h_row_from_id(isea3h_id, fix_antimeridian=None, cell_metrics=False):
     )
 
 
-def isea3h_grid(
+def isea3h_gen(
     resolution, fix_antimeridian=None, compact=False, cell_metrics=False, verbose=True
 ):
     """
@@ -150,7 +150,7 @@ def isea3h_grid(
     return gpd.GeoDataFrame(records, geometry="geometry", crs="EPSG:4326")
 
 
-def isea3h_grid_within_bbox(
+def isea3h_gen_within_bbox(
     resolution,
     bbox,
     fix_antimeridian=None,
@@ -187,7 +187,7 @@ def isea3h_grid_within_bbox(
         return gpd.GeoDataFrame(records, geometry="geometry", crs="EPSG:4326")
 
 
-def isea3h_grid_ids(resolution, compact=False, verbose=True):
+def isea3h_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of ISEA3H cell IDs for the whole world at a given resolution.
     """
@@ -198,7 +198,7 @@ def isea3h_grid_ids(resolution, compact=False, verbose=True):
     return [str(cid) for cid in cell_ids]
 
 
-def isea3h_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def isea3h_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of ISEA3H cell IDs intersecting the given bounding box at a given resolution.
     """
@@ -222,7 +222,7 @@ def isea3h_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     return cell_ids
 
 
-def isea3hgrid(
+def isea3hgen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -254,7 +254,7 @@ def isea3hgrid(
             raise ValueError(
                 f"Resolution {resolution} will generate {total_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
-        gdf = isea3h_grid(
+        gdf = isea3h_gen(
             resolution,
             fix_antimeridian=fix_antimeridian,
             compact=compact,
@@ -262,7 +262,7 @@ def isea3hgrid(
             verbose=verbose,
         )
     else:
-        gdf = isea3h_grid_within_bbox(
+        gdf = isea3h_gen_within_bbox(
             resolution,
             bbox,
             fix_antimeridian=fix_antimeridian,
@@ -275,7 +275,7 @@ def isea3hgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def isea3hgrid_cli():
+def isea3hgen_cli():
     parser = argparse.ArgumentParser(description="Generate OpenEaggr ISEA3H DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="Resolution [0..40]"
@@ -323,7 +323,7 @@ def isea3hgrid_cli():
     fix_antimeridian = args.fix_antimeridian
     if platform.system() == "Windows":
         try:
-            result = isea3hgrid(
+            result = isea3hgen(
                 resolution,
                 bbox,
                 args.output_format,
@@ -342,4 +342,4 @@ def isea3hgrid_cli():
 
 
 if __name__ == "__main__":
-    isea3hgrid_cli()
+    isea3hgen_cli()

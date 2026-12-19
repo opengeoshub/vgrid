@@ -1,7 +1,7 @@
 """
 GARS Grid Binning Module
 
-Bins point data into GARS cells using :func:`~vgrid.generator.garsgrid.gars_grid`
+Bins point data into GARS cells using :func:`~vgrid.generator.garsgen.gars_gen`
 over the points' bounding box and the same aggregation pattern as :mod:`geohashbin`.
 
 Key Functions:
@@ -16,7 +16,7 @@ import os
 import geopandas as gpd
 from vgrid.utils.geometry import apply_bin_cell_metrics
 
-from vgrid.generator.garsgrid import gars_grid
+from vgrid.generator.garsgen import gars_gen
 from vgrid.utils.constants import (
     DGGS_TYPES,
     OUTPUT_FORMATS,
@@ -72,7 +72,7 @@ def gars_bin(
 
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "gars"
-    grid_gdf = gars_grid(
+    grid_gdf = gars_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

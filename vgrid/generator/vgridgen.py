@@ -4,10 +4,10 @@ VGRID Grid Generator Module
 Generates VGRID DGGS grids for specified resolutions and bounding boxes with automatic cell generation and validation.
 
 Key Functions:
-- vgrid_gen_ids(): Generate VGRID IDs only (returns list of strings)
-- vgrid_gen(): Main grid generation function with bounding box support (returns GeoDataFrame)
-- vgridgen(): User-facing function with multiple output formats
-- vgridgen_cli(): Command-line interface for grid generation
+- vgen_gen_ids(): Generate VGRID IDs only (returns list of strings)
+- vgen_gen(): Main grid generation function with bounding box support (returns GeoDataFrame)
+- vgengen(): User-facing function with multiple output formats
+- vgengen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -25,7 +25,7 @@ from vgrid.utils.io import (
 from vgrid.dggs.vgrid import VGRID
 
 
-def vgrid_gen_ids(
+def vgen_gen_ids(
     vgrid_instance: VGRID,
     resolution: int = 0,
     bbox: list[float] = None,
@@ -75,7 +75,7 @@ def vgrid_gen_ids(
     return vgrid_ids
 
 
-def vgrid_gen(
+def vgen_gen(
     vgrid_instance: VGRID,
     resolution: int = 0,
     bbox: list[float] = None,
@@ -167,7 +167,7 @@ def vgrid_gen(
     return gpd.GeoDataFrame(vgrid_records, geometry="geometry", crs="EPSG:4326")
 
 
-def vgridgen(
+def vgengen(
     vgrid_instance: VGRID,
     resolution: int = 0,
     bbox: list[float] = None,
@@ -203,17 +203,17 @@ def vgridgen(
 
     if output_format is None:
         # Return list of VGrid IDs
-        return vgrid_gen_ids(vgrid_instance, resolution, bbox, verbose=verbose)
+        return vgen_gen_ids(vgrid_instance, resolution, bbox, verbose=verbose)
     else:
         # Return GeoDataFrame in specified format
-        gdf = vgrid_gen(
+        gdf = vgen_gen(
             vgrid_instance, resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
         )
         output_name = f"vgrid_grid_{resolution}"
         return convert_to_output_format(gdf, output_format, output_name)
 
 
-def vgridgen_cli():
+def vgengen_cli():
     """CLI interface for generating VGRID grid."""
     parser = argparse.ArgumentParser(description="Generate VGRID DGGS.")
     parser.add_argument(
@@ -267,7 +267,7 @@ def vgridgen_cli():
         # Create VGRID instance
         vgrid_instance = VGRID(args.cell_size, args.aperture)
 
-        result = vgridgen(
+        result = vgengen(
             vgrid_instance,
             args.resolution,
             args.bbox,
@@ -285,4 +285,4 @@ def vgridgen_cli():
 
 
 if __name__ == "__main__":
-    vgridgen_cli()
+    vgengen_cli()

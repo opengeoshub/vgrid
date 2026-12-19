@@ -4,10 +4,10 @@ Quadkey Grid Generator Module
 Generates Quadkey DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical geospatial indexing system.
 
 Key Functions:
-- quadkey_grid(): Main grid generation function with bounding box support
+- quadkey_gen(): Main grid generation function with bounding box support
 - quadkey_grid_resample(): Grid generation within GeoJSON features
-- quadkeygrid(): User-facing function with multiple output formats
-- quadkeygrid_cli(): Command-line interface for grid generation
+- quadkeygen(): User-facing function with multiple output formats
+- quadkeygen_cli(): Command-line interface for grid generation
 """
 
 import argparse
@@ -35,7 +35,7 @@ def _quadkey_ids_for_bbox(resolution, bbox):
     ]
 
 
-def quadkey_grid(resolution, bbox, compact=False, cell_metrics=False, verbose=True):
+def quadkey_gen(resolution, bbox, compact=False, cell_metrics=False, verbose=True):
     resolution = validate_quadkey_resolution(resolution)
     quadkey_ids = _quadkey_ids_for_bbox(resolution, bbox)
     if compact:
@@ -60,7 +60,7 @@ def quadkey_grid(resolution, bbox, compact=False, cell_metrics=False, verbose=Tr
     return gpd.GeoDataFrame(quadkey_records, geometry="geometry", crs="EPSG:4326")
 
 
-def quadkey_grid_ids(resolution, compact=False, verbose=True):
+def quadkey_gen_ids(resolution, compact=False, verbose=True):
     """
     Return a list of Quadkey IDs for the whole world at the given resolution.
     """
@@ -72,7 +72,7 @@ def quadkey_grid_ids(resolution, compact=False, verbose=True):
     return quadkey_ids
 
 
-def quadkey_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def quadkey_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     """
     Return a list of Quadkey IDs intersecting the given bounding box at the given resolution.
     """
@@ -83,7 +83,7 @@ def quadkey_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     return quadkey_ids
 
 
-def quadkeygrid(
+def quadkeygen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -111,7 +111,7 @@ def quadkeygrid(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
 
-    gdf = quadkey_grid(
+    gdf = quadkey_gen(
         resolution, bbox, compact=compact, cell_metrics=cell_metrics, verbose=verbose
     )
 
@@ -119,7 +119,7 @@ def quadkeygrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def quadkeygrid_cli():
+def quadkeygen_cli():
     parser = argparse.ArgumentParser(description="Generate Quadkey DGGS.")
     parser.add_argument(
         "-r", "--resolution", type=int, required=True, help="resolution [0..26]"
@@ -167,7 +167,7 @@ def quadkeygrid_cli():
             print("Please select a smaller resolution and try again.")
             return
     try:
-        result = quadkeygrid(
+        result = quadkeygen(
             resolution,
             bbox,
             args.output_format,
@@ -183,4 +183,4 @@ def quadkeygrid_cli():
 
 
 if __name__ == "__main__":
-    quadkeygrid_cli()
+    quadkeygen_cli()

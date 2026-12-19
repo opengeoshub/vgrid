@@ -9,7 +9,7 @@ import numpy as np
 import argparse
 import geopandas as gpd
 from a5.core.cell_info import get_num_cells, cell_area
-from vgrid.generator.a5grid import a5grid
+from vgrid.generator.a5gen import a5gen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -173,7 +173,7 @@ def a5inspect(
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    a5_gdf = a5grid(
+    a5_gdf = a5gen(
         resolution,
         output_format="gpd",
         options=options,

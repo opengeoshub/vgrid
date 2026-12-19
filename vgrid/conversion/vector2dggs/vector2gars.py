@@ -3,7 +3,7 @@ Vector to GARS Module
 
 Convert vector geometries to GARS (Global Area Reference System) cells using
 :func:`~vgrid.conversion.latlon2dggs.latlon2gars`, :func:`~vgrid.conversion.dggs2geo.gars2geo.gars2geo`,
-and the same bbox lattice as :func:`~vgrid.generator.garsgrid.gars_grid`.
+and the same bbox lattice as :func:`~vgrid.generator.garsgen.gars_gen`.
 """
 
 import argparse

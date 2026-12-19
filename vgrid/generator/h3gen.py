@@ -56,7 +56,7 @@ def _empty_h3_gdf(cell_metrics=False):
     return gpd.GeoDataFrame(columns=columns, geometry="geometry", crs="EPSG:4326")
 
 
-def h3_grid(resolution, fix_antimeridian=None, cell_metrics=False, verbose=True):
+def h3_gen(resolution, fix_antimeridian=None, cell_metrics=False, verbose=True):
     resolution = validate_h3_resolution(resolution)
     total_cells = h3.get_num_cells(resolution)
     if total_cells > MAX_CELLS:
@@ -96,7 +96,7 @@ def h3_grid(resolution, fix_antimeridian=None, cell_metrics=False, verbose=True)
         return gpd.GeoDataFrame(h3_records, geometry="geometry", crs="EPSG:4326")
 
 
-def h3_grid_within_bbox(
+def h3_gen_within_bbox(
     resolution,
     bbox,
     fix_antimeridian=None,
@@ -107,7 +107,7 @@ def h3_grid_within_bbox(
     resolution = validate_h3_resolution(resolution)
     bbox = validate_bbox(bbox)
     if is_full_world_bbox(bbox):
-        return h3_grid(
+        return h3_gen(
             resolution,
             fix_antimeridian=fix_antimeridian,
             cell_metrics=cell_metrics,
@@ -155,7 +155,7 @@ def h3_grid_within_bbox(
     return gpd.GeoDataFrame(h3_records, geometry="geometry", crs="EPSG:4326")
 
 
-def h3_grid_ids(resolution, fix_antimeridian=None, verbose=True):
+def h3_gen_ids(resolution, fix_antimeridian=None, verbose=True):
     """
     Generate a list of H3 cell IDs for the whole world at a given resolution.
 
@@ -181,7 +181,7 @@ def h3_grid_ids(resolution, fix_antimeridian=None, verbose=True):
     return h3_ids
 
 
-def h3_grid_within_bbox_ids(
+def h3_gen_within_bbox_ids(
     resolution, bbox, fix_antimeridian=None, compact=False, verbose=True
 ):
     """
@@ -199,7 +199,7 @@ def h3_grid_within_bbox_ids(
     resolution = validate_h3_resolution(resolution)
     bbox = validate_bbox(bbox)
     if is_full_world_bbox(bbox):
-        return h3_grid_ids(
+        return h3_gen_ids(
             resolution, fix_antimeridian=fix_antimeridian, verbose=verbose
         )
 
@@ -223,7 +223,7 @@ def h3_grid_within_bbox_ids(
     return [str(cell_id) for cell_id in filtered_cells]
 
 
-def h3grid(
+def h3gen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -249,14 +249,14 @@ def h3grid(
         raise ValueError("compact requires a bounding box (bbox must not be None)")
 
     if bbox is None:
-        h3_gdf = h3_grid(
+        h3_gdf = h3_gen(
             resolution,
             fix_antimeridian=fix_antimeridian,
             cell_metrics=cell_metrics,
             verbose=verbose,
         )
     else:
-        h3_gdf = h3_grid_within_bbox(
+        h3_gdf = h3_gen_within_bbox(
             resolution,
             bbox,
             fix_antimeridian=fix_antimeridian,
@@ -268,7 +268,7 @@ def h3grid(
     return convert_to_output_format(h3_gdf, output_format, output_name)
 
 
-def h3grid_cli():
+def h3gen_cli():
     """CLI interface for generating H3 grid."""
     parser = argparse.ArgumentParser(description="Generate H3 DGGS.")
     parser.add_argument(
@@ -310,7 +310,7 @@ def h3grid_cli():
 
     args = parser.parse_args()
     try:
-        result = h3grid(
+        result = h3gen(
             args.resolution,
             args.bbox,
             args.output_format,

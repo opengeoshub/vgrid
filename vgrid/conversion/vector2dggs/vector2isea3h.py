@@ -49,7 +49,7 @@ from vgrid.utils.constants import (
     STRUCTURED_FORMATS,
     FIX_ANTIMERIDIAN_CHOICES,
 )
-from vgrid.generator.isea3hgrid import (
+from vgrid.generator.isea3hgen import (
     get_isea3h_children_cells_within_bbox,
 )
 from vgrid.conversion.dggscompact.isea3hcompact import isea3h_compact

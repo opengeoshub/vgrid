@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.rhealpixgrid import rhealpixgrid
+from vgrid.generator.rhealpixgen import rhealpixgen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -171,7 +171,7 @@ def rhealpixinspect(resolution: int = 0, verbose=True, N_side: int = 3):
             - zsc: Zonal Standardized Compactness
             - cvh: Convex Hull Compactness
     """
-    rhealpix_gdf = rhealpixgrid(
+    rhealpix_gdf = rhealpixgen(
         resolution,
         output_format="gpd",
         cell_metrics=True,

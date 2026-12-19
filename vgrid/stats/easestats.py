@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VCENTER_QUAD,
     AUTHALIC_AREA,
 )
-from vgrid.generator.easegrid import easegrid
+from vgrid.generator.easegen import easegen
 from vgrid.utils.io import add_verbose_argument
 from vgrid.utils.geometry import (
     check_crossing_geom,
@@ -164,7 +164,7 @@ def easeinspect(resolution: int, verbose=True):  # length unit is m, area unit i
             - ipq: Isoperimetric Quotient compactness
             - zsc: Zonal Standardized Compactness
     """
-    ease_gdf = easegrid(
+    ease_gdf = easegen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     ease_gdf["crossed"] = ease_gdf["geometry"].apply(check_crossing_geom)

@@ -58,9 +58,9 @@ def s2_bin(
     # Generate S2 grid covering the points' bounding box
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "s2"
-    from vgrid.generator.s2grid import s2_grid
+    from vgrid.generator.s2gen import s2_gen
 
-    grid_gdf = s2_grid(
+    grid_gdf = s2_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         fix_antimeridian=fix_antimeridian,

@@ -333,25 +333,25 @@ Convert raster layers in geographic CRS to DGGS. Omit `-r` to use the resolution
 Generate DGGS at a specific resolution within a bounding box (`-b min_lon min_lat max_lon max_lat`). Antimeridian: `-fix` (H3, S2, rHEALPix, ISEA4T/ISEA3H), `-split` (A5, DGGAL, DGGRID), `-aggregate` (DGGRID). Add `-cell_metrics` for geodesic or graticule metric columns. The default grid is the cell id, resolution, and geometry.
 
 ``` bash
-> h3grid -r 11 -b 106.699007 10.762811 106.717674 10.778649 -fix split # h3grid -r <resolution[0..15]> -b <bbox> [-fix method] [-f output_format] [-cell_metrics]
-> s2grid -r 18 -b 106.699007 10.762811 106.717674 10.778649 -fix split # s2grid -r <resolution[0..30]> -b <bbox> [-fix method]
-> a5grid -r 18 -b 106.699007 10.762811 106.717674 10.778649 -split # a5grid -r <resolution[0..29]> -b <bbox> [-split] [-options JSON]
-> rhealpixgrid -r 11 -b 106.699007 10.762811 106.717674 10.778649 -fix split # rhealpixgrid -r <resolution[0..15]> -b <bbox> [-fix method]
+> h3gen -r 11 -b 106.699007 10.762811 106.717674 10.778649 -fix split # h3gen -r <resolution[0..15]> -b <bbox> [-fix method] [-f output_format] [-cell_metrics]
+> s2gen -r 18 -b 106.699007 10.762811 106.717674 10.778649 -fix split # s2gen -r <resolution[0..30]> -b <bbox> [-fix method]
+> a5gen -r 18 -b 106.699007 10.762811 106.717674 10.778649 -split # a5gen -r <resolution[0..29]> -b <bbox> [-split] [-options JSON]
+> rhealpixgen -r 11 -b 106.699007 10.762811 106.717674 10.778649 -fix split # rhealpixgen -r <resolution[0..15]> -b <bbox> [-fix method]
 > dggalgen -dggs gnosis -r 5 -bbox 106.699007,10.762811,106.717674,10.778649 # dggalgen -dggs <dggal_type> -r <resolution> [-bbox min_lon,min_lat,max_lon,max_lat] [-c compact]
 > dggridgen -t ISEA3H -r 2 -b 106.699007 10.762811 106.717674 10.778649 -split -aggregate # Linux: dggridgen -t <DGGS Type> -r <resolution> [-b bbox] [-a address_type] [-split] [-aggregate]
-> isea4tgrid -r 17 -b 106.699007 10.762811 106.717674 10.778649 -fix split # isea4tgrid -r <resolution[0..25]> -b <bbox> [-fix method] (Windows)
-> isea3hgrid -r 20 -b 106.699007 10.762811 106.717674 10.778649 -fix split # isea3hgrid -r <resolution[0..40]> -b <bbox> [-fix method] (Windows)
-> easegrid -r 4 -b 106.699007 10.762811 106.717674 10.778649 # easegrid -r <resolution[0..6]> -b <bbox>
-> qtmgrid -r 8 -b 106.699007 10.762811 106.717674 10.778649 # qtmgrid -r <resolution[1..24]> -b <bbox>
-> olcgrid -r 8 -b 106.699007 10.762811 106.717674 10.778649 # olcgrid -r <resolution[2,4,6,8,10..15]> -b <bbox>
-> geohashgrid -r 6 -b 106.699007 10.762811 106.717674 10.778649 # geohashgrid -r <resolution[1..10]> -b <bbox>
-> georefgrid -r 4 -b 106.699007 10.762811 106.717674 10.778649 # georefgrid -r <resolution[0..10]> -b <bbox>
-> mgrsgrid -r 1 -gzd 48P # mgrsgrid -r <resolution[0..5]> -gzd <Grid Zone Designator, e.g. 48P>
-> tilecodegrid -r 20 -b 106.699007 10.762811 106.717674 10.778649 # tilecodegrid -r <resolution[0..29]> -b <bbox>
-> quadkeygrid -r 20 -b 106.699007 10.762811 106.717674 10.778649 # quadkeygrid -r <resolution[0..29]> -b <bbox>
-> maidenheadgrid -r 4 -b 106.699007 10.762811 106.717674 10.778649 # maidenheadgrid -r <resolution[1..4]> -b <bbox>
-> garsgrid -r 1 -b 106.699007 10.762811 106.717674 10.778649 # garsgrid -r <resolution[1..4]> -b <bbox>
-> digipingrid -r 10 -b 106.699007 10.762811 106.717674 10.778649 # digipingrid -r <resolution> -b <bbox>
+> isea4tgen -r 17 -b 106.699007 10.762811 106.717674 10.778649 -fix split # isea4tgen -r <resolution[0..25]> -b <bbox> [-fix method] (Windows)
+> isea3hgen -r 20 -b 106.699007 10.762811 106.717674 10.778649 -fix split # isea3hgen -r <resolution[0..40]> -b <bbox> [-fix method] (Windows)
+> easegen -r 4 -b 106.699007 10.762811 106.717674 10.778649 # easegen -r <resolution[0..6]> -b <bbox>
+> qtmgen -r 8 -b 106.699007 10.762811 106.717674 10.778649 # qtmgen -r <resolution[1..24]> -b <bbox>
+> olcgen -r 8 -b 106.699007 10.762811 106.717674 10.778649 # olcgen -r <resolution[2,4,6,8,10..15]> -b <bbox>
+> geohashgen -r 6 -b 106.699007 10.762811 106.717674 10.778649 # geohashgen -r <resolution[1..10]> -b <bbox>
+> georefgen -r 4 -b 106.699007 10.762811 106.717674 10.778649 # georefgen -r <resolution[0..10]> -b <bbox>
+> mgrsgen -r 1 -gzd 48P # mgrsgen -r <resolution[0..5]> -gzd <Grid Zone Designator, e.g. 48P>
+> tilecodegen -r 20 -b 106.699007 10.762811 106.717674 10.778649 # tilecodegen -r <resolution[0..29]> -b <bbox>
+> quadkeygen -r 20 -b 106.699007 10.762811 106.717674 10.778649 # quadkeygen -r <resolution[0..29]> -b <bbox>
+> maidenheadgen -r 4 -b 106.699007 10.762811 106.717674 10.778649 # maidenheadgen -r <resolution[1..4]> -b <bbox>
+> garsgen -r 1 -b 106.699007 10.762811 106.717674 10.778649 # garsgen -r <resolution[1..4]> -b <bbox>
+> digipingen -r 10 -b 106.699007 10.762811 106.717674 10.778649 # digipingen -r <resolution> -b <bbox>
 ```
 
 <div align="center">

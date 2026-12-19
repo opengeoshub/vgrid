@@ -14,7 +14,7 @@ from vgrid.utils.constants import (
     VMAX_QUAD,
     VCENTER_QUAD,
 )
-from vgrid.generator.maidenheadgrid import maidenheadgrid
+from vgrid.generator.maidenheadgen import maidenheadgen
 from vgrid.utils.geometry import (
     check_crossing_geom,
     characteristic_length_scale,
@@ -165,7 +165,7 @@ def maidenheadinspect(resolution: int, verbose=True):
             - zsc: Zonal Standardized Compactness
     """
     resolution = validate_maidenhead_resolution(resolution)
-    maidenhead_gdf = maidenheadgrid(
+    maidenhead_gdf = maidenheadgen(
         resolution, output_format="gpd", cell_metrics=True, verbose=verbose
     )
     maidenhead_gdf["crossed"] = maidenhead_gdf["geometry"].apply(check_crossing_geom)

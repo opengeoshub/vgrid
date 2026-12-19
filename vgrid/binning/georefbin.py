@@ -2,7 +2,7 @@
 GEOREF Grid Binning Module
 
 Bins point data into GEOREF grid cells and computes statistics, using
-:func:`~vgrid.generator.georefgrid.georef_grid` over the points' bounding box
+:func:`~vgrid.generator.georefgen.georef_gen` over the points' bounding box
 and the same aggregation pattern as :mod:`geohashbin`.
 
 Key Functions:
@@ -17,7 +17,7 @@ import os
 import geopandas as gpd
 from vgrid.utils.geometry import apply_bin_cell_metrics
 
-from vgrid.generator.georefgrid import georef_grid
+from vgrid.generator.georefgen import georef_gen
 from vgrid.utils.constants import (
     DGGS_TYPES,
     OUTPUT_FORMATS,
@@ -73,7 +73,7 @@ def georef_bin(
 
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "georef"
-    grid_gdf = georef_grid(
+    grid_gdf = georef_gen(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

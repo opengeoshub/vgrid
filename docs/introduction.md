@@ -154,9 +154,9 @@ raster_to_h3 = raster2h3(raster_file, output_format="gpd", verbose=True)
 ### DGGS Generator
 
 ```python
-from vgrid.generator.h3grid import h3grid
+from vgrid.generator.h3gen import h3gen
 
-h3_grid = h3grid(resolution=0, output_format="gpd", verbose=True)
+h3_gen = h3gen(resolution=0, output_format="gpd", verbose=True)
 ```
 <div align="center">
   <img src="https://raw.githubusercontent.com/thangqd/vgridtools/main/images/readme/dggsgenerator_h3.png">

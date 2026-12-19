@@ -4,10 +4,10 @@ DIGIPIN Grid Generator Module
 Generates DIGIPIN DGGS grids for specified resolutions with automatic cell generation and validation for India region.
 
 Key Functions:
-- digipin_grid(): Main grid generation function for India region
+- digipin_gen(): Main grid generation function for India region
 - digipin_grid_within_bbox(): Grid generation within bounding box
-- digipingrid(): User-facing function with multiple output formats
-- digipingrid_cli(): Command-line interface for grid generation
+- digipingen(): User-facing function with multiple output formats
+- digipingen_cli(): Command-line interface for grid generation
 
 Note: DIGIPIN is a geocoding system for India with bounds (lat: 2.5-38.5, lon: 63.5-99.5)
 """
@@ -48,7 +48,7 @@ def _digipin_row_from_id(digipin_code, cell_metrics=False):
     )
 
 
-def digipin_grid(
+def digipin_gen(
     resolution, bbox=None, compact=False, cell_metrics=False, verbose=True
 ):
     """
@@ -69,7 +69,7 @@ def digipin_grid(
     gpd.GeoDataFrame
         GeoDataFrame containing DIGIPIN cells with geometries and metadata
     """
-    digipin_ids = digipin_grid_ids(
+    digipin_ids = digipin_gen_ids(
         resolution, bbox=bbox, compact=False, verbose=verbose
     )
     if compact:
@@ -89,7 +89,7 @@ def digipin_grid(
     return gpd.GeoDataFrame(digipin_records, geometry="geometry", crs="EPSG:4326")
 
 
-def digipin_grid_ids(resolution, bbox=None, compact=False, verbose=True):
+def digipin_gen_ids(resolution, bbox=None, compact=False, verbose=True):
     """
     Return a list of DIGIPIN IDs at the given resolution.
 
@@ -159,7 +159,7 @@ def digipin_grid_ids(resolution, bbox=None, compact=False, verbose=True):
     return ids
 
 
-def digipingrid(
+def digipingen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -191,14 +191,14 @@ def digipingrid(
     Examples
     --------
     >>> # Generate grid for entire India at resolution 3
-    >>> gdf = digipingrid(3)
+    >>> gdf = digipingen(3)
 
     >>> # Generate grid for a specific region
     >>> bbox = [77.0, 28.0, 78.0, 29.0]  # Delhi region
-    >>> gdf = digipingrid(5, bbox=bbox)
+    >>> gdf = digipingen(5, bbox=bbox)
 
     >>> # Generate and save as GeoJSON
-    >>> result = digipingrid(4, output_format='geojson')
+    >>> result = digipingen(4, output_format='geojson')
     """
     # Rough estimate: 4^resolution cells for the entire region
     if bbox is None:
@@ -211,7 +211,7 @@ def digipingrid(
                 f"which exceeds the limit of {MAX_CELLS}"
             )
 
-    gdf = digipin_grid(
+    gdf = digipin_gen(
         resolution,
         bbox=bbox,
         compact=compact,
@@ -223,7 +223,7 @@ def digipingrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def digipingrid_cli():
+def digipingen_cli():
     """
     Command-line interface for DIGIPIN grid generation.
     """
@@ -265,7 +265,7 @@ def digipingrid_cli():
     args = parser.parse_args()
 
     try:
-        result = digipingrid(
+        result = digipingen(
             args.resolution,
             args.bbox,
             args.output_format,
@@ -281,4 +281,4 @@ def digipingrid_cli():
 
 
 if __name__ == "__main__":
-    digipingrid_cli()
+    digipingen_cli()

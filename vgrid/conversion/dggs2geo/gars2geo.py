@@ -54,8 +54,8 @@ def gars2geo(gars_ids):
     gars_polygons = []
     for gars_id in gars_ids:
         try:
-            gars_grid = garsgrid.GARSGrid(gars_id)
-            wkt_polygon = gars_grid.polygon
+            gars_gen = garsgrid.GARSGrid(gars_id)
+            wkt_polygon = gars_gen.polygon
             cell_polygon = Polygon(list(wkt_polygon.exterior.coords))
             gars_polygons.append(cell_polygon)
         except Exception:
@@ -117,9 +117,9 @@ def gars2geojson(gars_ids, cell_metrics=False):
     gars_features = []
     for gars_id in gars_ids:
         try:
-            gars_grid = garsgrid.GARSGrid(gars_id)
-            wkt_polygon = gars_grid.polygon
-            resolution_minute = gars_grid.resolution
+            gars_gen = garsgrid.GARSGrid(gars_id)
+            wkt_polygon = gars_gen.polygon
+            resolution_minute = gars_gen.resolution
             resolution = 1
             if resolution_minute == 30:
                 resolution = 1

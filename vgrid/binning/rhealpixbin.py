@@ -52,9 +52,9 @@ def rhealpix_bin(
     # Generate rHEALPix grid covering the points' bbox
     minx, miny, maxx, maxy = points_gdf.total_bounds
     id_col = "rhealpix"
-    from vgrid.generator.rhealpixgrid import rhealpix_grid_within_bbox
+    from vgrid.generator.rhealpixgen import rhealpix_gen_within_bbox
 
-    grid_gdf = rhealpix_grid_within_bbox(
+    grid_gdf = rhealpix_gen_within_bbox(
         resolution=resolution,
         bbox=(minx, miny, maxx, maxy),
         cell_metrics=cell_metrics,

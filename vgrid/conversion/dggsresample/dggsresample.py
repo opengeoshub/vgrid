@@ -30,15 +30,15 @@ import pandas as pd
 from tqdm import tqdm
 
 from vgrid.dggs import s2, olc, mercantile
-from vgrid.generator.a5grid import a5_grid
-from vgrid.generator.geohashgrid import geohash_grid_within_bbox
-from vgrid.generator.h3grid import h3_grid_within_bbox
-from vgrid.generator.olcgrid import olc_grid_within_bbox
-from vgrid.generator.quadkeygrid import quadkey_grid
-from vgrid.generator.qtmgrid import qtm_grid_within_bbox
-from vgrid.generator.rhealpixgrid import rhealpix_grid_within_bbox
-from vgrid.generator.s2grid import s2_grid
-from vgrid.generator.tilecodegrid import tilecode_grid
+from vgrid.generator.a5gen import a5_gen
+from vgrid.generator.geohashgen import geohash_gen_within_bbox
+from vgrid.generator.h3gen import h3_gen_within_bbox
+from vgrid.generator.olcgen import olc_gen_within_bbox
+from vgrid.generator.quadkeygen import quadkey_gen
+from vgrid.generator.qtmgen import qtm_gen_within_bbox
+from vgrid.generator.rhealpixgen import rhealpix_gen_within_bbox
+from vgrid.generator.s2gen import s2_gen
+from vgrid.generator.tilecodegen import tilecode_gen
 from vgrid.stats.a5stats import a5_metrics
 from vgrid.stats.geohashstats import geohash_metrics
 from vgrid.stats.isea4tstats import isea4t_metrics
@@ -73,13 +73,13 @@ from vgrid.utils.io import (
 )
 from vgrid.stats.dggalstats import dggal_metrics
 from vgrid.generator.dggalgen import dggalgen
-from vgrid.generator.dggridgen import generate_grid as dggrid_generate_polygons
+from vgrid.generator.dggridgen import generate_gen as dggrid_generate_polygons
 from vgrid.conversion.dggscompact.dggridcompact import _resolve_cell_geometry
 
 import dggal
 
 if platform.system() == "Windows":
-    from vgrid.generator.isea4tgrid import isea4t_grid_within_bbox
+    from vgrid.generator.isea4tgen import isea4t_gen_within_bbox
 
 
 def _dggal_short_type(dggs_key: str) -> Optional[str]:
@@ -417,7 +417,7 @@ def generate_grid(
     bbox = validate_bbox(list(source_gdf.total_bounds))
 
     if to_dggs == "h3":
-        gdf = h3_grid_within_bbox(
+        gdf = h3_gen_within_bbox(
             resolution,
             bbox,
             fix_antimeridian=fix_antimeridian,
@@ -425,7 +425,7 @@ def generate_grid(
             verbose=verbose,
         )
     elif to_dggs == "s2":
-        gdf = s2_grid(
+        gdf = s2_gen(
             resolution,
             bbox,
             fix_antimeridian=fix_antimeridian,
@@ -433,7 +433,7 @@ def generate_grid(
             verbose=verbose,
         )
     elif to_dggs == "a5":
-        gdf = a5_grid(
+        gdf = a5_gen(
             resolution,
             bbox,
             options=a5_options,
@@ -442,7 +442,7 @@ def generate_grid(
             verbose=verbose,
         )
     elif to_dggs == "rhealpix":
-        gdf = rhealpix_grid_within_bbox(
+        gdf = rhealpix_gen_within_bbox(
             resolution,
             bbox,
             cell_metrics=cell_metrics,
@@ -452,7 +452,7 @@ def generate_grid(
     elif to_dggs == "isea4t":
         if platform.system() != "Windows":
             raise ValueError("isea4t grid generation requires Windows in this build.")
-        gdf = isea4t_grid_within_bbox(
+        gdf = isea4t_gen_within_bbox(
             resolution,
             bbox,
             fix_antimeridian=fix_antimeridian,
@@ -460,23 +460,23 @@ def generate_grid(
             verbose=verbose,
         )
     elif to_dggs == "qtm":
-        gdf = qtm_grid_within_bbox(
+        gdf = qtm_gen_within_bbox(
             resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
         )
     elif to_dggs == "olc":
-        gdf = olc_grid_within_bbox(
+        gdf = olc_gen_within_bbox(
             resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
         )
     elif to_dggs == "geohash":
-        gdf = geohash_grid_within_bbox(
+        gdf = geohash_gen_within_bbox(
             resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
         )
     elif to_dggs == "tilecode":
-        gdf = tilecode_grid(
+        gdf = tilecode_gen(
             resolution, bbox, cell_metrics=cell_metrics, verbose=verbose
         )
     elif to_dggs == "quadkey":
-        gdf = quadkey_grid(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
+        gdf = quadkey_gen(resolution, bbox, cell_metrics=cell_metrics, verbose=verbose)
     elif (dt := _dggal_short_type(to_dggs)) is not None:
         dt = validate_dggal_type(dt)
         bbox_t = (float(bbox[0]), float(bbox[1]), float(bbox[2]), float(bbox[3]))

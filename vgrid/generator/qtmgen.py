@@ -4,10 +4,10 @@ QTM Grid Generator Module
 Generates QTM (Quaternary Triangular Mesh) DGGS grids for specified resolutions with automatic cell generation and validation using hierarchical triangular grid system.
 
 Key Functions:
-- qtm_grid(): Main grid generation function for whole world
-- qtm_grid_within_bbox(): Grid generation within bounding box
-- qtmgrid(): User-facing function with multiple output formats
-- qtmgrid_cli(): Command-line interface for grid generation
+- qtm_gen(): Main grid generation function for whole world
+- qtm_gen_within_bbox(): Grid generation within bounding box
+- qtmgen(): User-facing function with multiple output formats
+- qtmgen_cli(): Command-line interface for grid generation
 """
 
 from shapely.geometry import shape, Polygon
@@ -69,7 +69,7 @@ initial_facets = [
 ]
 
 
-def qtm_grid(resolution, compact=False, cell_metrics=False, verbose=True):
+def qtm_gen(resolution, compact=False, cell_metrics=False, verbose=True):
     resolution = validate_qtm_resolution(resolution)
     levelFacets = {}
     QTMID = {}
@@ -104,7 +104,7 @@ def qtm_grid(resolution, compact=False, cell_metrics=False, verbose=True):
     return gpd.GeoDataFrame(qtm_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def qtm_grid_within_bbox(
+def qtm_gen_within_bbox(
     resolution, bbox, compact=False, cell_metrics=False, verbose=True
 ):
     resolution = validate_qtm_resolution(resolution)
@@ -164,7 +164,7 @@ def qtm_grid_within_bbox(
     return gpd.GeoDataFrame(qtm_rows, geometry="geometry", crs="EPSG:4326")
 
 
-def qtm_grid_ids(resolution, compact=False, verbose=True):
+def qtm_gen_ids(resolution, compact=False, verbose=True):
     resolution = validate_qtm_resolution(resolution)
     levelFacets = {}
     QTMID = {}
@@ -202,7 +202,7 @@ def qtm_grid_ids(resolution, compact=False, verbose=True):
     return ids
 
 
-def qtm_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
+def qtm_gen_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     resolution = validate_qtm_resolution(resolution)
     min_lon, min_lat, max_lon, max_lat = validate_bbox(bbox)
     levelFacets = {}
@@ -253,7 +253,7 @@ def qtm_grid_within_bbox_ids(resolution, bbox, compact=False, verbose=True):
     return ids
 
 
-def qtmgrid(
+def qtmgen(
     resolution,
     bbox=None,
     output_format="gpd",
@@ -263,7 +263,7 @@ def qtmgrid(
 ):
     if bbox is None:
         bbox = [-180, -90, 180, 90]
-        gdf = qtm_grid(
+        gdf = qtm_gen(
             resolution, compact=compact, cell_metrics=cell_metrics, verbose=verbose
         )
         num_cells = len(gdf)
@@ -272,7 +272,7 @@ def qtmgrid(
                 f"Resolution {resolution} will generate {num_cells} cells which exceeds the limit of {MAX_CELLS}"
             )
     else:
-        gdf = qtm_grid_within_bbox(
+        gdf = qtm_gen_within_bbox(
             resolution,
             bbox,
             compact=compact,
@@ -288,7 +288,7 @@ def qtmgrid(
     return convert_to_output_format(gdf, output_format, output_name)
 
 
-def qtmgrid_cli():
+def qtmgen_cli():
     parser = argparse.ArgumentParser(description="Generate QTM DGGS.")
     parser.add_argument(
         "-r", "--resolution", required=True, type=int, help="Resolution [1..24]."
@@ -328,7 +328,7 @@ def qtmgrid_cli():
     bbox = args.bbox if args.bbox else [-180, -90, 180, 90]
 
     try:
-        result = qtmgrid(
+        result = qtmgen(
             resolution,
             bbox,
             args.output_format,
@@ -344,4 +344,4 @@ def qtmgrid_cli():
 
 
 if __name__ == "__main__":
-    qtmgrid_cli()
+    qtmgen_cli()
